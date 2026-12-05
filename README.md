@@ -1,24 +1,34 @@
-# RouteGuide
+# Route - Smart Travel Guide (RouteGuide)
 
-AI-powered multi-stop itinerary and transit planner (System Analysis and Design project, code RG).
+Multi-stop itinerary planner built with Streamlit. Works worldwide.
 
-## Run locally
+## Files
+- `app.py` - the application
+- `requirements.txt` - dependencies
+- `supabase_schema.sql` - tables + security rules for accounts (run once)
+
+## Secrets (Streamlit Cloud -> app -> Settings -> Secrets)
+Never commit keys to GitHub. Every key is optional; the app falls back gracefully.
+
+```toml
+GEMINI_API_KEY = "..."            # AI picks, summaries, tips, travel notes
+GEMINI_MODEL = "gemini-3.5-flash-lite"   # optional
+GOOGLE_MAPS_API_KEY = "..."       # optional: live transit times/fares, rated places
+SUPABASE_URL = "https://xxxx.supabase.co"
+SUPABASE_KEY = "..."              # anon / publishable key (not the service_role key)
 ```
-pip install -r requirements.txt
-mkdir .streamlit && cp secrets.toml.example .streamlit/secrets.toml   # then add your keys
-streamlit run app.py
-```
 
-## Google Cloud setup
-Enable these APIs on the project that owns your Maps key: **Places API (New)**, **Routes API**, **Geocoding API**.
-Restrict the key to those three APIs. Get the Gemini key from Google AI Studio.
+| Missing key | Behaviour |
+|---|---|
+| Gemini | No AI picks/notes; places come from OpenStreetMap |
+| Google Maps | Places from AI + OpenStreetMap; travel times are estimates (marked ~) |
+| Supabase | Guest mode only (no login / saving) |
 
-## Deploy (Streamlit Community Cloud)
-1. Push `app.py`, `requirements.txt`, `README.md`, `.gitignore` to a new GitHub repo (never commit real keys).
-2. share.streamlit.io > New app > pick the repo, branch and `app.py`.
-3. App settings > Secrets: paste the contents of `secrets.toml.example` with your real keys.
+## Accounts (Supabase)
+1. Create a free project at supabase.com.
+2. SQL Editor -> paste and run `supabase_schema.sql`.
+3. Project Settings -> API: copy the URL and the anon/publishable key into the secrets.
+4. Authentication -> URL Configuration: set Site URL to your `*.streamlit.app` address.
+5. For quick demos, Authentication -> Providers -> Email -> turn off "Confirm email".
 
-## Notes
-- Stateless: no login and no database; everything lives in `st.session_state`.
-- Fares come only from the Routes API; missing fares are shown as "fare not available".
-- Transit duration and fare use the Routes API `TRANSIT` mode; the stop order is chosen by Python, not Gemini.
+Sessions last for the browser tab; refreshing the page signs the user out.
