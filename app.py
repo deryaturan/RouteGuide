@@ -17,6 +17,7 @@ Guests stay stateless (st.session_state only); signed-in users are stored in Sup
 """
 from __future__ import annotations
 
+import base64
 import copy
 import html
 import json
@@ -74,7 +75,7 @@ SLOT_WINDOWS = {"morning": (6 * 60, 12 * 60), "midday": (11 * 60 + 30, 14 * 60 +
                 "afternoon": (12 * 60, 18 * 60), "evening": (17 * 60, 23 * 60)}
 VISIT_OPTIONS = [15, 30, 45, 60, 90, 120, 150, 180, 240]
 DEFAULT_STAY = 45
-PALETTE = ["#2f5bea", "#c9465d", "#d98a1f", "#0f9d8a", "#6d5bd0"]
+PALETTE = ["#2f5bea", "#0ea5c6", "#7c5cf0", "#10b981", "#f59e0b"]
 DEFAULT_PLAN_QUERIES = [
     "popular tourist attraction", "best restaurant", "best cafe", "museum", "park",
 ]
@@ -89,9 +90,36 @@ FARE_DISCLAIMER = (
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("routeguide")
 
+def _make_icon():
+    try:
+        from PIL import Image, ImageDraw
+        size = 128
+        grad = Image.new("RGBA", (size, size))
+        px = grad.load()
+        for y in range(size):
+            for x in range(size):
+                t = (x + y) / (2 * size - 2)
+                px[x, y] = (int(30 + (14 - 30) * t), int(58 + (165 - 58) * t), int(138 + (198 - 138) * t), 255)
+        mask = Image.new("L", (size, size), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=30, fill=255)
+        img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        img.paste(grad, (0, 0), mask)
+        d = ImageDraw.Draw(img)
+        cx, cy, r = 80, 48, 26
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill="white")
+        d.polygon([(cx - 21, cy + 15), (cx + 21, cy + 15), (cx, cy + 52)], fill="white")
+        d.ellipse((cx - 10, cy - 10, cx + 10, cy + 10), fill=(30, 100, 200, 255))
+        d.ellipse((22, 88, 44, 110), fill="white")
+        for x0 in (52, 64, 76):
+            d.ellipse((x0, 96, x0 + 7, 103), fill=(255, 255, 255, 230))
+        return img
+    except Exception:
+        return "🧭"
+
+
 st.set_page_config(
     page_title="RouteGuide",
-    page_icon="🧭",
+    page_icon=_make_icon(),
     layout="centered",
     initial_sidebar_state="collapsed",
 )
@@ -123,65 +151,75 @@ AUTH_ENABLED = hasattr(st, "login") and bool(_secret("auth"))
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+.stApp{background:#ffffff;color:#15233b}
 .stApp,.stApp p,.stApp label,.stApp button,.stApp input,.stApp textarea,.stApp li,
 .stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 .block-container{padding:4.2rem .9rem 4rem!important;max-width:760px}
 /* hero */
-.hero{border-radius:14px;padding:1.3rem 1.3rem 1.05rem;color:#fff;margin-bottom:1.1rem;
-  background:linear-gradient(135deg,#102a4c 0%,#1d4f91 100%)}
-.hero .t{font-size:1.75rem;font-weight:800;letter-spacing:-.4px;line-height:1.15}
-.hero .s{opacity:.9;margin:.3rem 0 .8rem;font-size:.95rem}
-.hero .chips span{display:inline-block;border:1px solid rgba(255,255,255,.35);border-radius:6px;
-  padding:.1rem .55rem;margin:0 .35rem .35rem 0;font-size:.74rem;font-weight:600;letter-spacing:.2px}
+.hero{position:relative;overflow:hidden;border-radius:16px;padding:1.2rem 1.3rem 1rem;color:#fff;margin-bottom:1.1rem;
+  background:radial-gradient(circle at 88% 10%,rgba(255,255,255,.24),transparent 42%),
+             linear-gradient(120deg,#1e3a8a 0%,#2f5bea 52%,#0ea5c6 100%);
+  box-shadow:0 10px 26px rgba(47,91,234,.22)}
+.hero .brand{display:flex;align-items:center;gap:.8rem;margin-bottom:.75rem}
+.hero .brand img{flex:none;width:46px;height:46px}
+.hero .t{font-size:1.75rem;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+.hero .s{opacity:.93;font-size:.92rem;margin-top:.2rem}
+.hero .chips span{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);
+  border-radius:999px;padding:.1rem .65rem;margin:0 .35rem .35rem 0;font-size:.74rem;font-weight:600}
 /* step headers */
-.step{display:flex;align-items:center;gap:.65rem;margin:.7rem 0 .75rem;font-size:1.12rem;font-weight:700}
-.step .n{flex:none;width:1.8rem;height:1.8rem;border-radius:8px;display:grid;place-items:center;
-  color:#fff;font-weight:700;font-size:.9rem}
+.step{display:flex;align-items:center;gap:.65rem;margin:.7rem 0 .75rem;font-size:1.12rem;font-weight:700;color:#15233b}
+.step .n{flex:none;width:1.9rem;height:1.9rem;border-radius:9px;display:grid;place-items:center;
+  color:#fff;font-weight:700;font-size:.92rem;box-shadow:0 3px 8px rgba(47,91,234,.25)}
 /* keep small button rows side by side on phones */
 div[data-testid="stHorizontalBlock"]{flex-wrap:nowrap!important;gap:.4rem!important}
 div[data-testid="stColumn"],div[data-testid="column"]{min-width:0!important;flex:1 1 0!important;width:auto!important}
 .stButton>button,.stLinkButton>a,.stDownloadButton>button{width:100%}
 [data-testid^="stBaseButton-secondary"],[data-testid="stBaseLinkButton-secondary"]{
-  border-radius:8px!important;font-weight:600!important}
+  border-radius:10px!important;font-weight:600!important;border-color:rgba(47,91,234,.35)!important}
+[data-testid^="stBaseButton-secondary"]:hover{background:rgba(47,91,234,.06)!important;border-color:#2f5bea!important}
 button[kind="primary"],[data-testid="stBaseButton-primary"],[data-testid="stBaseLinkButton-primary"]{
-  background:#2f5bea!important;border:1px solid #2f5bea!important;color:#fff!important;
-  font-weight:600!important;border-radius:8px!important}
-[data-testid="stBaseButton-secondaryFormSubmit"]{border:1px solid #2f5bea!important;color:#2f5bea!important;
-  background:transparent!important;font-weight:600!important;border-radius:8px!important}
-div[data-baseweb="tab-highlight"]{background:#2f5bea!important;height:2px!important}
+  background:linear-gradient(135deg,#2f5bea 0%,#0ea5c6 100%)!important;border:none!important;color:#fff!important;
+  font-weight:600!important;border-radius:10px!important;box-shadow:0 4px 12px rgba(47,91,234,.28)}
+button[kind="primary"]:hover,[data-testid="stBaseButton-primary"]:hover,[data-testid="stBaseLinkButton-primary"]:hover{
+  filter:brightness(1.07)}
+[data-testid="stBaseButton-secondaryFormSubmit"]{border:1.5px solid #2f5bea!important;color:#2f5bea!important;
+  background:#fff!important;font-weight:600!important;border-radius:10px!important}
+div[data-baseweb="tab-highlight"]{background:linear-gradient(90deg,#2f5bea,#0ea5c6)!important;height:3px!important}
 button[data-baseweb="tab"]{font-weight:600}
 /* account chip (top right) */
 .st-key-topbar{align-items:flex-end!important;margin:-.3rem 0 .5rem}
 .st-key-topbar>div{width:auto!important}
-.st-key-topbar button{width:auto!important;padding:.15rem .9rem!important;border-radius:8px!important;
-  font-weight:600!important;background:transparent!important;border:1px solid rgba(128,128,128,.5)!important;color:inherit!important}
+.st-key-topbar button{width:auto!important;padding:.15rem .95rem!important;border-radius:999px!important;
+  font-weight:600!important;background:#fff!important;border:1.5px solid #2f5bea!important;color:#2f5bea!important}
 /* cards */
 .sub{opacity:.72;font-size:.85rem;word-break:break-word}
-.card{display:flex;gap:.7rem;align-items:flex-start;border:1px solid rgba(128,128,128,.28);
-  border-left:4px solid var(--c);border-radius:10px;padding:.6rem .8rem;margin-bottom:.45rem;
-  background:rgba(128,128,128,.05)}
-.card .bd{flex:none;min-width:1.6rem;height:1.6rem;border-radius:6px;background:var(--c);color:#fff;
+.card{display:flex;gap:.7rem;align-items:flex-start;border:1px solid #e1e8f5;
+  border-left:4px solid var(--c);border-radius:12px;padding:.6rem .8rem;margin-bottom:.45rem;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 11%,#fff) 0%,#fff 72%);
+  box-shadow:0 1px 3px rgba(16,42,76,.06)}
+.card .bd{flex:none;min-width:1.7rem;height:1.7rem;border-radius:8px;background:var(--c);color:#fff;
   display:grid;place-items:center;font-weight:700;font-size:.78rem}
 .card .tx{min-width:0;flex:1}
-.startcard{border-radius:10px;padding:.7rem 1rem;margin-bottom:.5rem;border:1px solid rgba(15,157,138,.45);
-  border-left:4px solid #0f9d8a;background:rgba(15,157,138,.08)}
-.startcard .lbl{font-size:.7rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.65}
+.startcard{border-radius:12px;padding:.7rem 1rem;margin-bottom:.5rem;border:1px solid #cfeaf1;
+  border-left:4px solid #0ea5c6;background:linear-gradient(90deg,rgba(14,165,198,.13),rgba(47,91,234,.04) 80%)}
+.startcard .lbl{font-size:.7rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.6}
 .pips{display:flex;gap:.35rem;align-items:center;margin:.2rem 0 .7rem}
-.pip{width:100%;max-width:56px;height:6px;border-radius:3px;background:rgba(128,128,128,.28)}
+.pip{width:100%;max-width:56px;height:7px;border-radius:4px;background:#e3e9f4}
 .pip.on{background:var(--c)}
 .pips .cnt{margin-left:.4rem;font-weight:600;font-size:.85rem;white-space:nowrap}
-.daycard{border-radius:10px;padding:.7rem 1rem;margin:.2rem 0 .8rem;border:1px solid rgba(47,91,234,.3);
-  border-left:4px solid #2f5bea;background:rgba(47,91,234,.07);font-size:.93rem}
+.daycard{border-radius:12px;padding:.7rem 1rem;margin:.2rem 0 .8rem;border:1px solid #d3def8;
+  border-left:4px solid #2f5bea;background:linear-gradient(90deg,rgba(47,91,234,.10),rgba(14,165,198,.04) 80%);font-size:.93rem}
 /* comparison + fare */
 .cmp{display:flex;gap:.6rem;flex-wrap:wrap;margin:.4rem 0 .8rem}
-.cmp .box{flex:1 1 140px;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:.7rem .8rem}
-.cmp .box.win{border:2px solid #0f9d8a;background:rgba(15,157,138,.08)}
+.cmp .box{flex:1 1 140px;border:1px solid #e1e8f5;border-radius:12px;padding:.7rem .8rem;background:#fff;
+  box-shadow:0 1px 3px rgba(16,42,76,.06)}
+.cmp .box.win{border:2px solid #0ea5c6;background:linear-gradient(135deg,rgba(14,165,198,.12),rgba(47,91,234,.05))}
 .cmp .lbl{font-size:.82rem;opacity:.8;font-weight:600}
 .cmp .val{font-size:1.35rem;font-weight:700;line-height:1.3}
-.cmp .badge{display:inline-block;margin-top:.2rem;font-size:.68rem;font-weight:700;letter-spacing:.3px;
-  padding:.05rem .45rem;border-radius:4px;background:#0f9d8a;color:#fff;text-transform:uppercase}
-.fare{border:1px solid rgba(217,138,31,.55);border-left:4px solid #d98a1f;border-radius:10px;
-  padding:.6rem .8rem;margin-bottom:.6rem;background:rgba(217,138,31,.07)}
+.cmp .badge{display:inline-block;margin-top:.2rem;font-size:.66rem;font-weight:700;letter-spacing:.3px;
+  padding:.05rem .5rem;border-radius:999px;background:linear-gradient(135deg,#2f5bea,#0ea5c6);color:#fff;text-transform:uppercase}
+.fare{border:1px solid #f1dcb4;border-left:4px solid #f59e0b;border-radius:12px;
+  padding:.6rem .8rem;margin-bottom:.6rem;background:linear-gradient(90deg,rgba(245,158,11,.12),rgba(245,158,11,.02) 80%)}
 .fare b{font-size:1.15rem}
 /* agenda timeline */
 .tl{margin:.4rem 0 1rem}
@@ -190,28 +228,44 @@ button[data-baseweb="tab"]{font-weight:600}
   font-variant-numeric:tabular-nums;padding-top:.05rem}
 .tl-rail{flex:none;width:16px;display:flex;flex-direction:column;align-items:center}
 .tl-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);margin-top:.2rem}
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 24%,transparent);margin-top:.2rem}
 .tl-dot.sm{width:7px;height:7px;margin-top:.35rem;box-shadow:none;opacity:.6}
-.tl-line{flex:1;width:2px;min-height:12px;background:rgba(128,128,128,.3)}
+.tl-line{flex:1;width:2px;min-height:12px;background:linear-gradient(#2f5bea,#0ea5c6);opacity:.35}
 .tl-body{flex:1;min-width:0;padding-bottom:.65rem}
-.tl-card{border-radius:10px;padding:.55rem .8rem;border:1px solid rgba(128,128,128,.28);
-  border-left:4px solid var(--c);background:rgba(128,128,128,.05)}
+.tl-card{border-radius:12px;padding:.55rem .8rem;border:1px solid #e1e8f5;
+  border-left:4px solid var(--c);box-shadow:0 1px 3px rgba(16,42,76,.06);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 11%,#fff) 0%,#fff 72%)}
 .tl-card .ttl{font-weight:700}
 .tl-travel{font-size:.84rem;opacity:.85;padding:.1rem 0 .1rem .1rem}
 .tl-end{font-weight:700}
 </style>
 """
 
-HERO = """
-<div class="hero"><div class="t">RouteGuide</div>
-<div class="s">Multi-stop itineraries with timed agendas, transit fares and a drive comparison.</div>
+LOGO_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 46 46">'
+    '<rect x="1" y="1" width="44" height="44" rx="12" fill="rgba(255,255,255,0.18)" '
+    'stroke="rgba(255,255,255,0.6)" stroke-width="1.4"/>'
+    '<path d="M13 34 C13 27 23 31 31 27" fill="none" stroke="#fff" stroke-width="2.4" '
+    'stroke-linecap="round" stroke-dasharray="1 5"/>'
+    '<circle cx="12.5" cy="34" r="3.4" fill="#fff"/>'
+    '<path d="M31 9c-4.7 0-8.5 3.6-8.5 8.2 0 6 8.5 13.3 8.5 13.3s8.5-7.3 8.5-13.3C39.5 12.6 35.7 9 31 9z" fill="#fff"/>'
+    '<circle cx="31" cy="17.2" r="3.2" fill="#2f5bea"/></svg>'
+)
+LOGO_B64 = base64.b64encode(LOGO_SVG.encode()).decode()
+
+HERO = f"""
+<div class="hero"><div class="brand"><img alt="RouteGuide logo" src="data:image/svg+xml;base64,{LOGO_B64}"/>
+<div><div class="t">RouteGuide</div>
+<div class="s">Multi-stop itineraries with timed agendas, transit fares and a drive comparison.</div></div></div>
 <div class="chips"><span>Locate</span><span>AI recommendations</span><span>Daily agenda</span>
 <span>Transit vs drive</span><span>Worldwide</span><span>Google Maps export</span></div></div>
 """
 
 
-def step_header(n: int, title: str, color: str):
-    st.markdown(f"<div class='step'><span class='n' style='background:{color}'>{n}</span>"
+def step_header(n: int, title: str, color: str = ""):
+    grads = {1: ("#0ea5c6", "#2f5bea"), 2: ("#2f5bea", "#7c5cf0"), 3: ("#10b981", "#0ea5c6")}
+    c1, c2 = grads.get(n, ("#2f5bea", "#0ea5c6"))
+    st.markdown(f"<div class='step'><span class='n' style='background:linear-gradient(135deg,{c1},{c2})'>{n}</span>"
                 f"{title}</div>", unsafe_allow_html=True)
 
 
