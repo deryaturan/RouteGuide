@@ -151,7 +151,7 @@ AUTH_ENABLED = hasattr(st, "login") and bool(_secret("auth"))
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-.stApp{background:#ffffff;color:#15233b}
+.stApp{color:#15233b}
 .stApp,.stApp p,.stApp label,.stApp button,.stApp input,.stApp textarea,.stApp li,
 .stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 .block-container{padding:4.2rem .9rem 4rem!important;max-width:760px}
@@ -162,7 +162,8 @@ CSS = """
   box-shadow:0 10px 26px rgba(47,91,234,.22)}
 .hero .brand{display:flex;align-items:center;gap:.8rem;margin-bottom:.75rem}
 .hero .brand img{flex:none;width:46px;height:46px}
-.hero .t{font-size:1.75rem;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+.hero .t{font-size:1.8rem;font-weight:500;letter-spacing:-.6px;line-height:1.1}
+.hero .t b{font-weight:800}
 .hero .s{opacity:.93;font-size:.92rem;margin-top:.2rem}
 .hero .chips span{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);
   border-radius:999px;padding:.1rem .65rem;margin:0 .35rem .35rem 0;font-size:.74rem;font-weight:600}
@@ -242,20 +243,79 @@ button[data-baseweb="tab"]{font-weight:600}
 """
 
 LOGO_SVG = (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 46 46">'
-    '<rect x="1" y="1" width="44" height="44" rx="12" fill="rgba(255,255,255,0.18)" '
-    'stroke="rgba(255,255,255,0.6)" stroke-width="1.4"/>'
-    '<path d="M13 34 C13 27 23 31 31 27" fill="none" stroke="#fff" stroke-width="2.4" '
-    'stroke-linecap="round" stroke-dasharray="1 5"/>'
-    '<circle cx="12.5" cy="34" r="3.4" fill="#fff"/>'
-    '<path d="M31 9c-4.7 0-8.5 3.6-8.5 8.2 0 6 8.5 13.3 8.5 13.3s8.5-7.3 8.5-13.3C39.5 12.6 35.7 9 31 9z" fill="#fff"/>'
-    '<circle cx="31" cy="17.2" r="3.2" fill="#2f5bea"/></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48">'
+    '<defs><linearGradient id="g" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">'
+    '<stop offset="0" stop-color="#1e3a8a"/><stop offset="0.55" stop-color="#2f5bea"/>'
+    '<stop offset="1" stop-color="#0ea5c6"/></linearGradient></defs>'
+    '<rect x="1" y="1" width="46" height="46" rx="14" fill="#ffffff"/>'
+    '<path d="M24 8c-5.8 0-10.4 4.5-10.4 10.2 0 7.4 10.4 17.3 10.4 17.3s10.4-9.9 10.4-17.3C34.4 12.5 29.8 8 24 8z" fill="url(#g)"/>'
+    '<circle cx="24" cy="18.2" r="4" fill="#ffffff"/>'
+    '<path d="M9 41.5c4.6-3.4 9.2-2.4 13-5.8" stroke="url(#g)" stroke-width="3" stroke-linecap="round" fill="none"/>'
+    '<circle cx="9" cy="41.5" r="2.7" fill="url(#g)"/></svg>'
 )
 LOGO_B64 = base64.b64encode(LOGO_SVG.encode()).decode()
 
+# Soft city-map illustration used as a page watermark: streets, river, dotted route, pins,
+# a bus, a metro badge and a compass (travel / transit themed).
+BG_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">'
+    '<defs><radialGradient id="f" cx="0.5" cy="0.5" r="0.5"><stop offset="0.45" stop-color="#fff"/>'
+    '<stop offset="1" stop-color="#000"/></radialGradient>'
+    '<mask id="m"><rect width="800" height="800" fill="url(#f)"/></mask></defs>'
+    '<g mask="url(#m)" opacity="0.85">'
+    '<g stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M-30 540 C140 470 230 620 390 575 S650 440 830 520" stroke="#0ea5c6" stroke-width="70" opacity="0.10"/>'
+    '<g stroke="#2f5bea" opacity="0.13" stroke-width="11">'
+    '<path d="M60 -30 C120 190 70 330 190 480 S310 710 260 830"/>'
+    '<path d="M-30 215 C200 170 360 265 520 205 S720 120 830 175"/>'
+    '<path d="M650 -30 C600 160 705 305 640 435 S560 650 650 830"/>'
+    '<path d="M-30 710 C180 645 300 745 470 695 S700 645 830 705"/></g>'
+    '<g stroke="#2f5bea" opacity="0.09" stroke-width="4">'
+    '<path d="M-30 95 L830 145"/><path d="M-30 335 L830 290"/><path d="M-30 625 L830 565"/>'
+    '<path d="M170 -30 L150 830"/><path d="M425 -30 L470 830"/><path d="M545 -30 L520 830"/>'
+    '<path d="M330 -30 C360 200 300 420 340 830"/></g></g>'
+    '<g fill="#2f5bea" opacity="0.07">'
+    '<rect x="215" y="240" width="90" height="62" rx="12"/><rect x="560" y="470" width="70" height="90" rx="12"/>'
+    '<rect x="95" y="400" width="64" height="64" rx="12"/><rect x="450" y="90" width="80" height="56" rx="12"/>'
+    '<rect x="330" y="640" width="96" height="52" rx="12"/><rect x="690" y="330" width="60" height="80" rx="12"/></g>'
+    '<path d="M130 650 C220 570 300 610 385 505 S520 385 600 305 S645 205 690 155" stroke="#2f5bea" '
+    'stroke-width="8" stroke-dasharray="1 17" stroke-linecap="round" opacity="0.55"/>'
+    '<g fill="#ffffff" stroke="#2f5bea" stroke-width="6" opacity="0.50">'
+    '<circle cx="130" cy="650" r="15"/><circle cx="385" cy="505" r="13"/><circle cx="600" cy="305" r="13"/></g>'
+    '<path d="M690 100c-26 0-47 20-47 45 0 33 47 74 47 74s47-41 47-74c0-25-21-45-47-45z" fill="#2f5bea" opacity="0.30"/>'
+    '<circle cx="690" cy="145" r="15" fill="#ffffff" opacity="0.85"/>'
+    '<g transform="translate(205 150)" stroke="#2f5bea" stroke-width="6" opacity="0.30">'
+    '<rect x="0" y="0" width="96" height="62" rx="14"/><path d="M0 40H96"/>'
+    '<rect x="12" y="10" width="20" height="18" rx="4"/><rect x="38" y="10" width="20" height="18" rx="4"/>'
+    '<rect x="64" y="10" width="20" height="18" rx="4"/>'
+    '<circle cx="24" cy="66" r="9" fill="#ffffff"/><circle cx="72" cy="66" r="9" fill="#ffffff"/></g>'
+    '<g transform="translate(560 630)" opacity="0.30">'
+    '<circle r="36" stroke="#0ea5c6" stroke-width="6"/>'
+    '<path d="M-15 13V-14L0 3L15 -14V13" stroke="#0ea5c6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    '<g transform="translate(120 360)" opacity="0.28">'
+    '<circle r="46" stroke="#7c5cf0" stroke-width="5"/><path d="M0 -36L9 0L0 36L-9 0Z" fill="#7c5cf0"/>'
+    '<path d="M0 -36L9 0H-9Z" fill="#2f5bea"/></g>'
+    '</g></svg>'
+)
+BG_B64 = base64.b64encode(BG_SVG.encode()).decode()
+
+BG_CSS = (
+    "<style>"
+    "html{background:#ffffff!important}"
+    "body{background:transparent!important}"
+    ".stApp,[data-testid='stAppViewContainer'],[data-testid='stMain'],[data-testid='stHeader']{background:transparent!important}"
+    "body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;"
+    f"background-image:url(data:image/svg+xml;base64,{BG_B64}),url(data:image/svg+xml;base64,{BG_B64});"
+    "background-repeat:no-repeat;background-position:right -120px bottom -100px,left -230px top 150px;"
+    "background-size:660px 660px,520px 520px}"
+    "@media(max-width:640px){body::before{background-size:430px 430px,340px 340px;"
+    "background-position:right -170px bottom -60px,left -200px top 230px}}"
+    "</style>"
+)
+
 HERO = f"""
 <div class="hero"><div class="brand"><img alt="RouteGuide logo" src="data:image/svg+xml;base64,{LOGO_B64}"/>
-<div><div class="t">RouteGuide</div>
+<div><div class="t"><b>Route</b>Guide</div>
 <div class="s">Multi-stop itineraries with timed agendas, transit fares and a drive comparison.</div></div></div>
 <div class="chips"><span>Locate</span><span>AI recommendations</span><span>Daily agenda</span>
 <span>Transit vs drive</span><span>Worldwide</span><span>Google Maps export</span></div></div>
@@ -1107,8 +1167,69 @@ def top_bar():
         login_dialog()
 
 
+def auth_diagnostics() -> list[tuple[str, str]]:
+    """Checks the [auth] secrets without ever printing a secret value."""
+    rows: list[tuple[str, str]] = []
+
+    def add(ok: bool, msg: str):
+        rows.append(("OK" if ok else "CHECK", msg))
+
+    raw = _secret("auth")
+    if not raw:
+        return [("CHECK", "No [auth] section was found in the app secrets.")]
+    try:
+        cfg = dict(raw)
+    except Exception:
+        cfg = {}
+    add(True, "[auth] section found.")
+    for k in ("redirect_uri", "cookie_secret", "client_id", "client_secret", "server_metadata_url"):
+        add(bool(str(cfg.get(k, "")).strip()), f"{k} is set.")
+    stray = [k for k in cfg if k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "GOOGLE_MAPS_API_KEY", "GEMINI_API_KEY")]
+    add(not stray, "No app keys are placed inside [auth]." if not stray else
+        f"{', '.join(stray)} sit inside [auth]. Move those lines ABOVE the [auth] line.")
+    ru = str(cfg.get("redirect_uri", ""))
+    add(ru == ru.strip() and not any(c in ru for c in " \"'“”"), "redirect_uri has no spaces or curly quotes.")
+    add(ru.startswith("https://") or ru.startswith("http://localhost"), "redirect_uri starts with https://")
+    add(ru.endswith("/oauth2callback"), "redirect_uri ends with /oauth2callback")
+    add(not ru.rstrip("/").endswith("//oauth2callback") and not ru.endswith("/oauth2callback/"),
+        "redirect_uri has no extra slash at the end.")
+    host = None
+    try:
+        host = st.context.headers.get("Host")
+    except Exception:
+        pass
+    if host:
+        scheme = "http" if host.startswith(("localhost", "127.0.0.1")) else "https"
+        expected = f"{scheme}://{host}/oauth2callback"
+        add(ru == expected, f"redirect_uri equals this page's address: {expected}")
+    cid = str(cfg.get("client_id", ""))
+    add(cid.endswith(".apps.googleusercontent.com"), "client_id ends with .apps.googleusercontent.com")
+    sec = str(cfg.get("client_secret", ""))
+    add(len(sec) >= 20 and sec == sec.strip() and sec.startswith("GOCSPX-"),
+        "client_secret looks like a Google secret (starts with GOCSPX-, no spaces).")
+    add(len(str(cfg.get("cookie_secret", ""))) >= 16, "cookie_secret is at least 16 characters.")
+    add(str(cfg.get("server_metadata_url", "")).strip() == "https://accounts.google.com/.well-known/openid-configuration",
+        "server_metadata_url is Google's discovery URL.")
+    try:
+        import importlib.metadata as md
+        add(True, f"Authlib {md.version('Authlib')} is installed.")
+    except Exception:
+        add(False, "Authlib is not installed (add Authlib>=1.3.2 to requirements.txt and reboot).")
+    try:
+        ver = tuple(int(x) for x in st.__version__.split(".")[:2])
+        add(ver >= (1, 42), f"Streamlit {st.__version__} (needs 1.42 or newer for sign-in).")
+    except Exception:
+        pass
+    return rows
+
+
 def section_account():
     show_flash("account")
+    if str(st.query_params.get("debug", "")) == "1":
+        with st.expander("Sign-in diagnostics (admin)", expanded=True):
+            for status, msg in auth_diagnostics():
+                (st.success if status == "OK" else st.error)(msg)
+            st.caption("No secret values are shown. Remove ?debug=1 from the address to hide this panel.")
     if ss.account_note:
         st.warning(ss.account_note)
         st.button("Retry loading my data", on_click=cb_retry_sync, key="retry_sync")
@@ -1932,7 +2053,7 @@ def section_generate():
 # App
 # --------------------------------------------------------------------------
 def main():
-    st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(CSS + BG_CSS, unsafe_allow_html=True)
     if not MAPS_KEY:
         st.error("GOOGLE_MAPS_API_KEY is missing. Add it to Streamlit secrets "
                  "(see README.md) and reload.")
