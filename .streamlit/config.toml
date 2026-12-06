@@ -1,0 +1,8 @@
+[theme]
+primaryColor = "#2f5bea"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
