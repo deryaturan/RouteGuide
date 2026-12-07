@@ -1,0 +1,6 @@
+streamlit>=1.42
+requests>=2.31
+streamlit-js-eval>=0.1.7
+# Pinned: some newer Authlib releases were reported to break st.login. Needs to be >=1.3.2.
+Authlib==1.6.5
+tzdata
