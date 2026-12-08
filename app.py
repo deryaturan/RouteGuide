@@ -26,6 +26,7 @@ import json
 import logging
 import math
 import os
+import re
 import secrets as pysecrets
 import time
 import uuid
@@ -59,6 +60,30 @@ UNIT_LABELS = {"metric": "Metric (km)", "imperial": "Imperial (mi)"}
 PLACE_KEYS = ("id", "name", "address", "lat", "lng")
 STOP_KEYS = PLACE_KEYS + ("rating", "reviews", "price", "type", "uri", "rationale",
                           "visit_minutes", "slot", "hours")
+
+MAX_HISTORY = 30
+AVATARS = {"compass": "Compass", "pin": "Pin", "map": "Map", "bus": "Bus", "train": "Train",
+           "plane": "Plane", "bike": "Bike", "mountain": "Mountain", "sun": "Sun", "moon": "Moon",
+           "camera": "Camera", "coffee": "Coffee", "leaf": "Leaf", "star": "Star",
+           "heart": "Heart", "globe": "Globe"}
+_AVATAR_SHAPES = {
+    "compass": '<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+    "pin": '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    "map": '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    "bus": '<rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-3.5M16 21v-3.5"/><circle cx="8" cy="14.3" r=".7"/><circle cx="16" cy="14.3" r=".7"/>',
+    "train": '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10.5h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="13.8" r=".7"/><circle cx="15" cy="13.8" r=".7"/>',
+    "plane": '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+    "bike": '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l1.5-3H14M9.2 12.5H15"/>',
+    "mountain": '<path d="M3 19l6.5-11 4 6.5 2.5-4L21 19z"/>',
+    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+    "moon": '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/>',
+    "camera": '<path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>',
+    "coffee": '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2M7 3.5V6M11 3.5V6"/>',
+    "leaf": '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-6 10-8"/>',
+    "star": '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    "heart": '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+}
 
 # label -> (Places query, default stay in minutes, best time of day)
 CATEGORIES = {
@@ -143,7 +168,9 @@ GEMINI_MODEL = _secret("GEMINI_MODEL", "gemini-3.5-flash-lite")
 # If the chosen model returns 404 (retired / not available to this project),
 # the next ones are tried automatically.
 GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash"]
-SUPABASE_URL = (_secret("SUPABASE_URL") or "").rstrip("/")
+SUPABASE_URL = str(_secret("SUPABASE_URL") or "").strip().rstrip("/")
+if SUPABASE_URL.endswith("/rest/v1"):
+    SUPABASE_URL = SUPABASE_URL[: -len("/rest/v1")]
 SUPABASE_KEY = _secret("SUPABASE_SERVICE_KEY")
 # Sign-in is available only if the app has an [auth] section in its secrets (st.login, OIDC).
 AUTH_MODE = str(_secret("AUTH_MODE", "builtin") or "builtin").strip().lower()
@@ -205,7 +232,15 @@ button[kind="primary"]:hover,[data-testid="stBaseButton-primary"]:hover,[data-te
 div[data-baseweb="tab-highlight"]{background:linear-gradient(90deg,#2f5bea,#0ea5c6)!important;height:3px!important}
 button[data-baseweb="tab"]{font-weight:600}
 /* account chip (top right) */
-.st-key-topbar{align-items:flex-end!important;margin:-.3rem 0 .5rem}
+.st-key-topbar{flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;
+  gap:.55rem!important;margin:-.3rem 0 .5rem}
+.avatar{width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,#2f5bea,#0ea5c6);box-shadow:0 2px 6px rgba(47,91,234,.3)}
+.avt{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.45rem .2rem;border-radius:12px;
+  border:1px solid #e1e8f5;background:#fff;margin-bottom:.3rem}
+.avt span{font-size:.68rem;font-weight:600;opacity:.8}
+.avt.on{border-color:transparent;background:linear-gradient(135deg,#2f5bea,#0ea5c6);color:#fff}
+.avt.on span{opacity:1}
 .st-key-topbar>div{width:auto!important}
 .st-key-topbar button{width:auto!important;padding:.15rem .95rem!important;border-radius:999px!important;
   font-weight:600!important;background:#fff!important;border:1.5px solid #2f5bea!important;color:#2f5bea!important}
@@ -352,17 +387,35 @@ def card_html(badge: str, name: str, lines: list[str], color: str) -> str:
             f"<div class='tx'><b>{safe(name)}</b>{sub}</div></div>")
 
 
+def avatar_svg(key: str, stroke: str = "#ffffff", size: int = 24) -> str:
+    shapes = _AVATAR_SHAPES.get(key, _AVATAR_SHAPES["compass"])
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24" '
+            f'fill="none" stroke="{stroke}" stroke-width="1.8" stroke-linecap="round" '
+            f'stroke-linejoin="round">{shapes}</svg>')
+
+
+def avatar_img(key: str, stroke: str = "#ffffff", size: int = 22) -> str:
+    b64 = base64.b64encode(avatar_svg(key, stroke, size).encode()).decode()
+    return f'<img alt="" width="{size}" height="{size}" src="data:image/svg+xml;base64,{b64}"/>'
+
+
+def avatar_tile(key: str, selected: bool) -> str:
+    img = avatar_img(key, "#ffffff" if selected else "#2f5bea", 30)
+    return f"<div class='avt{' on' if selected else ''}'>{img}<span>{AVATARS[key]}</span></div>"
+
+
 # --------------------------------------------------------------------------
 # Session state (stateless app: nothing leaves st.session_state, NFR-04)
 # --------------------------------------------------------------------------
 def empty_profile() -> dict:
-    return {"spots": {}, "favorites": [], "settings": {"units": "metric", "lang": "en"}}
+    return {"spots": {}, "favorites": [], "history": [],
+            "settings": {"units": "metric", "lang": "en", "avatar": "compass", "default_start": ""}}
 
 
 DEFAULTS = dict(
     profile=empty_profile(), profile_email=None, welcome_shown=False, show_login=False, account_note="", sync_ok=True, tz_error=None,
     start=None, stops=[],
-    gps_state="pending", gps_candidate=None,
+    gps_state="pending", gps_candidates=[], gps_no=0, gps_error="",
     start_results=[], start_search_no=0,
     stop_results=[], stop_search_no=0,
     ai_picks=[], ai_idx=0,
@@ -513,6 +566,24 @@ def open_status(hours, week_min: int, stay: int):
     return False
 
 
+def looks_like_coords(text) -> bool:
+    return bool(re.fullmatch(r"\s*-?\d{1,3}(\.\d+)?\s*[,;]\s*-?\d{1,3}(\.\d+)?\s*", str(text or "")))
+
+
+def short_address(addr: str) -> str:
+    parts = [p.strip() for p in str(addr or "").split(",") if p.strip()]
+    if not parts:
+        return "Selected address"
+    return parts[0] if (len(parts[0]) >= 6 or len(parts) == 1) else ", ".join(parts[:2])
+
+
+def place_label(p: dict) -> str:
+    name, addr = p.get("name") or "", p.get("address") or ""
+    if not addr:
+        return name
+    return addr if (not name or addr.lower().startswith(name.lower())) else f"{name} — {addr}"
+
+
 def snap(m) -> int:
     return min(VISIT_OPTIONS, key=lambda o: abs(o - int(m or DEFAULT_STAY)))
 
@@ -567,19 +638,79 @@ def _http(method: str, url: str, **kw):
     raise last or ApiError("The service is unavailable.")
 
 
+API_NAMES = {"Places search": "Places API (New)", "Routes API": "Routes API",
+             "Gemini": "Gemini API (Generative Language API)", "Geocoding API": "Geocoding API",
+             "Time Zone API": "Time Zone API"}
+
+
+def explain_google_error(r, what: str) -> str:
+    """Turns a Google API error response into one precise sentence plus a fix."""
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    err = body.get("error", {}) if isinstance(body, dict) else {}
+    err = err if isinstance(err, dict) else {}
+    status, msg = str(err.get("status", "")), str(err.get("message", ""))
+    reason = ""
+    for d in err.get("details") or []:
+        if isinstance(d, dict) and d.get("reason"):
+            reason = str(d["reason"])
+            break
+    low, api = msg.lower(), API_NAMES.get(what, what)
+    if reason == "SERVICE_DISABLED" or "has not been used" in low or "is disabled" in low:
+        hint = f'Enable "{api}" for this Google Cloud project (APIs & Services > Library).'
+    elif reason == "API_KEY_SERVICE_BLOCKED" or "are blocked" in low:
+        hint = (f'The API key is restricted and does not allow "{api}". Add it under '
+                "Credentials > your key > API restrictions (for Places choose \"Places API (New)\").")
+    elif reason == "API_KEY_INVALID" or "api key not valid" in low:
+        hint = "The API key is wrong or deleted. Create a new key and update the app secrets."
+    elif reason.startswith("API_KEY_") or "referer" in low or "ip address" in low:
+        hint = "The key has an Application restriction. Set Application restrictions to None."
+    elif "billing" in low:
+        hint = "Billing is not enabled for this Google Cloud project."
+    elif what == "Gemini":
+        hint = "Create a new key in Google AI Studio and update GEMINI_API_KEY."
+    elif status == "PERMISSION_DENIED" or r.status_code == 403:
+        hint = (f'Check that "{api}" is enabled, that the key allows it (Credentials > API restrictions) '
+                "and that billing is linked to the project.")
+    else:
+        hint = ""
+    head = f"{what}: Google says {status or r.status_code}" + (f" ({reason})" if reason else "")
+    return f"{head}. {msg[:180]} {hint}".replace("  ", " ").strip()
+
+
 def _raise_for(r, what: str):
     try:
         body = r.json()
-        err = body.get("error", {}) if isinstance(body, dict) else {}
     except ValueError:
-        err = {}
-    status = err.get("status", "")
-    msg = err.get("message", "")[:220]
-    if r.status_code == 429 or status == "RESOURCE_EXHAUSTED":
+        body = {}
+    err = body.get("error", {}) if isinstance(body, dict) else {}
+    if r.status_code == 429 or (isinstance(err, dict) and err.get("status") == "RESOURCE_EXHAUSTED"):
         raise QuotaError(f"{what}: quota exceeded.")
-    if r.status_code in (400, 401, 403):
-        raise ApiError(f"{what}: request rejected ({status or r.status_code}). {msg}")
-    raise ApiError(f"{what}: service error ({r.status_code}).")
+    if r.status_code >= 500:
+        raise ApiError(f"{what}: service error ({r.status_code}).")
+    raise ApiError(explain_google_error(r, what))
+
+
+def _legacy_json(url: str, params: dict, what: str) -> dict:
+    """Geocoding / Time Zone style APIs: HTTP 200 with a 'status' field."""
+    r = _http("GET", url, params=params)
+    try:
+        data = r.json()
+    except ValueError:
+        raise ApiError(f"{what}: unreadable answer (HTTP {r.status_code}).")
+    status = data.get("status")
+    if status in ("OK", "ZERO_RESULTS"):
+        return data
+    msg = str(data.get("error_message") or data.get("errorMessage") or "")[:200]
+    if status in ("OVER_QUERY_LIMIT", "OVER_DAILY_LIMIT"):
+        raise QuotaError(f"{what}: quota exceeded.")
+    hint = ""
+    if status == "REQUEST_DENIED":
+        hint = (f' Enable "{what}" for the project, allow it in the key\'s API restrictions '
+                "and make sure billing is linked.")
+    raise ApiError(f"{what}: Google says {status}. {msg}{hint}".replace("  ", " ").strip())
 
 
 # --------------------------------------------------------------------------
@@ -633,18 +764,28 @@ def places_search(query: str, bias: dict | None = None, radius_m: int = 20000,
     return out
 
 
-def reverse_geocode(lat: float, lng: float):
-    r = _http("GET", "https://maps.googleapis.com/maps/api/geocode/json",
-              params={"latlng": f"{lat},{lng}", "key": MAPS_KEY, "language": lang()})
-    data = r.json()
-    status = data.get("status")
-    if status == "OK" and data.get("results"):
-        return data["results"][0]["formatted_address"]
-    if status == "ZERO_RESULTS":
-        return None
-    if status == "OVER_QUERY_LIMIT":
-        raise QuotaError("Geocoding: quota exceeded.")
-    raise ApiError(f"Geocoding: {status} {data.get('error_message', '')[:160]}")
+def reverse_geocode_candidates(lat: float, lng: float, n: int = 4) -> list[dict]:
+    """Street addresses near a GPS point. The user always gets addresses, never coordinates."""
+    url = "https://maps.googleapis.com/maps/api/geocode/json"
+
+    def fetch(extra: dict) -> list:
+        params = {"latlng": f"{lat},{lng}", "key": MAPS_KEY, "language": lang(), **extra}
+        return _legacy_json(url, params, "Geocoding API").get("results") or []
+
+    results = fetch({"result_type": "street_address|premise|subpremise|route"}) or fetch({})
+    out, seen = [], set()
+    for r in results:
+        addr = str(r.get("formatted_address") or "").strip()
+        loc = (r.get("geometry") or {}).get("location") or {}
+        if (not addr or addr in seen or "plus_code" in (r.get("types") or []) or looks_like_coords(addr)
+                or re.match(r"^[A-Z0-9]{4,}\+[A-Z0-9]{2,}", addr) or "lat" not in loc or "lng" not in loc):
+            continue
+        seen.add(addr)
+        out.append({"id": r.get("place_id") or f"addr{len(out)}", "name": short_address(addr),
+                    "address": addr, "lat": loc["lat"], "lng": loc["lng"]})
+        if len(out) >= n:
+            break
+    return out
 
 
 def lookup_tz(lat: float, lng: float) -> str:
@@ -653,16 +794,13 @@ def lookup_tz(lat: float, lng: float) -> str:
     key = (round(lat, 1), round(lng, 1))
     if key in cache:
         return cache[key]
-    r = _http("GET", "https://maps.googleapis.com/maps/api/timezone/json",
-              params={"location": f"{lat},{lng}", "timestamp": int(time.time()), "key": MAPS_KEY})
-    data = r.json()
-    status = data.get("status")
-    if status == "OK" and data.get("timeZoneId"):
-        cache[key] = data["timeZoneId"]
-        return cache[key]
-    if status == "OVER_QUERY_LIMIT":
-        raise QuotaError("Time Zone API: quota exceeded.")
-    raise ApiError(f"Time Zone API: {status} {data.get('errorMessage', '')[:120]}")
+    data = _legacy_json("https://maps.googleapis.com/maps/api/timezone/json",
+                        {"location": f"{lat},{lng}", "timestamp": int(time.time()), "key": MAPS_KEY},
+                        "Time Zone API")
+    if not data.get("timeZoneId"):
+        raise ApiError("Time Zone API: no time zone found for this location.")
+    cache[key] = data["timeZoneId"]
+    return cache[key]
 
 
 ROUTES_URL = "https://routes.googleapis.com/directions/v2:computeRoutes"
@@ -1115,53 +1253,103 @@ def _sb_headers() -> dict:
     return h
 
 
+def _ok_place(p) -> bool:
+    return (isinstance(p, dict) and bool(p.get("name"))
+            and isinstance(p.get("lat"), (int, float)) and isinstance(p.get("lng"), (int, float)))
+
+
+def _num(v):
+    return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 else None
+
+
+def clean_route(f):
+    """Validates a stored route (favorite or history entry). Returns None if unusable."""
+    if not (isinstance(f, dict) and _ok_place(f.get("start")) and isinstance(f.get("stops"), list)):
+        return None
+    stops = []
+    for st_ in f["stops"][:MAX_STOPS]:
+        if _ok_place(st_):
+            stop = {k: st_.get(k) for k in STOP_KEYS}
+            stop["id"] = st_.get("id") or uuid.uuid4().hex[:10]
+            stops.append(stop)
+    start = {k: f["start"].get(k) for k in PLACE_KEYS}
+    start["id"] = f["start"].get("id") or "start"
+    return {"id": str(f.get("id") or uuid.uuid4().hex[:10])[:12],
+            "name": str(f.get("name") or "Route")[:60],
+            "created": str(f.get("created") or "")[:32], "start": start, "stops": stops,
+            "optimize": bool(f.get("optimize", True)),
+            "transit_sec": _num(f.get("transit_sec")), "driving_sec": _num(f.get("driving_sec")),
+            "fare": str(f.get("fare") or "")[:40], "tz": str(f.get("tz") or "")[:40]}
+
+
 def merge_profile(data) -> dict:
     """Validate whatever came back from storage; never trust it blindly."""
     prof = empty_profile()
     if not isinstance(data, dict):
         return prof
-
-    def ok_place(p) -> bool:
-        return (isinstance(p, dict) and p.get("name")
-                and isinstance(p.get("lat"), (int, float)) and isinstance(p.get("lng"), (int, float)))
-
     spots = data.get("spots")
     if isinstance(spots, dict):
         for name, p in list(spots.items())[:MAX_SPOTS]:
-            if ok_place(p):
-                prof["spots"][str(name)[:40]] = {k: p.get(k) for k in PLACE_KEYS}
-                prof["spots"][str(name)[:40]]["id"] = p.get("id") or str(name)[:40]
-    favs = data.get("favorites")
-    if isinstance(favs, list):
-        for f in favs[:MAX_FAVORITES]:
-            if isinstance(f, dict) and ok_place(f.get("start")) and isinstance(f.get("stops"), list):
-                stops = []
-                for st_ in f["stops"][:MAX_STOPS]:
-                    if ok_place(st_):
-                        stop = {k: st_.get(k) for k in STOP_KEYS}
-                        stop["id"] = st_.get("id") or uuid.uuid4().hex[:10]
-                        stops.append(stop)
-                start = {k: f["start"].get(k) for k in PLACE_KEYS}
-                start["id"] = f["start"].get("id") or "start"
-                prof["favorites"].append({
-                    "id": str(f.get("id") or uuid.uuid4().hex[:10])[:12],
-                    "name": str(f.get("name") or "Favorite")[:60],
-                    "created": str(f.get("created") or "")[:32],
-                    "start": start, "stops": stops, "optimize": bool(f.get("optimize", True))})
+            if _ok_place(p):
+                key = str(name)[:40]
+                prof["spots"][key] = {k: p.get(k) for k in PLACE_KEYS}
+                prof["spots"][key]["id"] = p.get("id") or key
+                if looks_like_coords(prof["spots"][key].get("address")):
+                    prof["spots"][key]["address"] = ""
+    for key, limit in (("favorites", MAX_FAVORITES), ("history", MAX_HISTORY)):
+        items = data.get(key)
+        if isinstance(items, list):
+            for f in items[:limit]:
+                route = clean_route(f)
+                if route:
+                    prof[key].append(route)
     cfg = data.get("settings")
     if isinstance(cfg, dict):
         if cfg.get("units") in UNIT_LABELS:
             prof["settings"]["units"] = cfg["units"]
         if cfg.get("lang") in LANGS:
             prof["settings"]["lang"] = cfg["lang"]
+        if cfg.get("avatar") in AVATARS:
+            prof["settings"]["avatar"] = cfg["avatar"]
+        if isinstance(cfg.get("default_start"), str):
+            prof["settings"]["default_start"] = cfg["default_start"][:40]
     return prof
+
+
+def sb_explain(r, action: str) -> str:
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    code, msg = str(body.get("code") or ""), str(body.get("message") or "")
+    if r.status_code == 404 and (code == "PGRST205" or "schema cache" in msg.lower() or "relation" in msg.lower()):
+        hint = ("The table user_data does not exist yet. In Supabase open SQL Editor, run the SQL from the "
+                "README (create table user_data ...), then press Retry.")
+    elif r.status_code == 404:
+        hint = "SUPABASE_URL looks wrong. Use the Project URL, for example https://xxxx.supabase.co"
+    elif r.status_code in (401, 403):
+        hint = "SUPABASE_SERVICE_KEY is wrong. Use the service_role (or secret) key of this project."
+    else:
+        hint = ""
+    return f"Storage: could not {action} (HTTP {r.status_code}). {msg[:150]} {hint}".replace("  ", " ").strip()
+
+
+def storage_check() -> str:
+    if not storage_enabled():
+        raise ApiError("Cloud storage is not configured (SUPABASE_URL / SUPABASE_SERVICE_KEY).")
+    r = _http("GET", f"{SUPABASE_URL}/rest/v1/user_data", params={"select": "email", "limit": "1"},
+              headers=_sb_headers())
+    if r.status_code != 200:
+        raise ApiError(sb_explain(r, "reach the table"))
+    return "the table user_data is reachable."
 
 
 def load_profile(email: str) -> dict:
     r = _http("GET", f"{SUPABASE_URL}/rest/v1/user_data",
               params={"email": f"eq.{email}", "select": "data"}, headers=_sb_headers())
     if r.status_code != 200:
-        raise ApiError(f"Storage: could not load your data (HTTP {r.status_code}).")
+        raise ApiError(sb_explain(r, "load your data"))
     rows = r.json()
     return merge_profile(rows[0].get("data") if rows else {})
 
@@ -1172,7 +1360,7 @@ def save_profile(email: str, profile: dict):
     r = _http("POST", f"{SUPABASE_URL}/rest/v1/user_data", json=body, headers={
         **_sb_headers(), "Prefer": "resolution=merge-duplicates,return=minimal"})
     if r.status_code not in (200, 201, 204):
-        raise ApiError(f"Storage: could not save your data (HTTP {r.status_code}).")
+        raise ApiError(sb_explain(r, "save your data"))
 
 
 def persist() -> bool:
@@ -1190,6 +1378,13 @@ def persist() -> bool:
         return False
 
 
+def apply_default_start():
+    name = ss.profile["settings"].get("default_start")
+    spot = ss.profile["spots"].get(name) if name else None
+    if spot and not ss.start:
+        set_start(dict(spot), "saved")
+
+
 def sync_account():
     u = current_user()
     email = u["email"] if u else None
@@ -1200,9 +1395,11 @@ def sync_account():
     if email and storage_enabled():
         try:
             ss.profile = load_profile(email)
+            apply_default_start()
         except ApiError as e:
             ss.sync_ok = False
-            ss.account_note = f"Could not load your saved data ({e}). Saving is paused so nothing is overwritten."
+            ss.account_note = (f"Cloud storage is not ready. {e} Until this is fixed, places and favorites "
+                               "are kept for this session only.")
     elif not email:
         ss.profile = empty_profile()
 
@@ -1217,7 +1414,15 @@ def cb_setting():
     cfg["units"] = next((k for k, v in UNIT_LABELS.items() if v == label), "metric")
     if ss.get("set_lang") in LANGS:
         cfg["lang"] = ss["set_lang"]
+    chosen = ss.get("set_default")
+    cfg["default_start"] = chosen if chosen in ss.profile["spots"] else ""
     persist()
+
+
+def cb_set_avatar(key: str):
+    if key in AVATARS:
+        ss.profile["settings"]["avatar"] = key
+        persist()
 
 
 def cb_delete_spot(name: str):
@@ -1252,19 +1457,101 @@ def cb_delete_favorite(fid: str):
     persist()
 
 
-def cb_load_favorite(fid: str):
-    fav = next((f for f in ss.profile["favorites"] if f["id"] == fid), None)
-    if not fav:
-        return
+def load_route(route: dict, label: str):
     for s_ in ss.stops:                       # drop stale per-stop widget state
         ss.pop(f"vm_{s_['id']}", None)
         ss.pop(f"sl_{s_['id']}", None)
-    set_start(dict(fav["start"]), "favorite")
-    ss.stops = [dict(s_) for s_ in fav["stops"][:MAX_STOPS]]
-    ss.optimize = bool(fav.get("optimize", True))
+    set_start(dict(route["start"]), "saved")
+    ss.stops = [dict(s_) for s_ in route["stops"][:MAX_STOPS]]
+    ss.optimize = bool(route.get("optimize", True))
     ss.result = None
     ss.auto_generate = True
-    flash("stops", "success", f"Loaded “{fav['name']}”.")
+    flash("stops", "success", f"Loaded “{label}”.")
+
+
+def cb_load_favorite(fid: str):
+    fav = next((f for f in ss.profile["favorites"] if f["id"] == fid), None)
+    if fav:
+        load_route(fav, fav["name"])
+
+
+def cb_load_history(hid: str):
+    h = next((x for x in ss.profile["history"] if x["id"] == hid), None)
+    if h:
+        load_route(h, h["name"])
+
+
+def cb_history_to_favorite(hid: str):
+    h = next((x for x in ss.profile["history"] if x["id"] == hid), None)
+    if not h:
+        return
+    favs = ss.profile["favorites"]
+    if len(favs) >= MAX_FAVORITES:
+        flash("account", "error", f"You can keep up to {MAX_FAVORITES} favorites. Delete one first.")
+        return
+    favs.insert(0, dict(h, id=uuid.uuid4().hex[:10]))
+    ok = persist()
+    flash("account", "success" if ok else "warning", f"“{h['name']}” was added to your favorites.")
+
+
+def cb_delete_history(hid: str):
+    ss.profile["history"] = [x for x in ss.profile["history"] if x["id"] != hid]
+    persist()
+
+
+def cb_clear_history():
+    ss.profile["history"] = []
+    persist()
+
+
+def route_name(start_name: str, names: list[str]) -> str:
+    name = f"{short_address(start_name)} → {names[0]}" if names else short_address(start_name)
+    if len(names) > 1:
+        name += f" +{len(names) - 1}"
+    return name[:60]
+
+
+def record_history():
+    """Adds the route that was just built to the user's history (newest first)."""
+    r = ss.result
+    if not (r and ss.start and ss.stops):
+        return
+    ordered = r["ordered"]
+    entry = clean_route({
+        "id": uuid.uuid4().hex[:10], "name": route_name(ss.start["name"], [p["name"] for p in ordered[1:]]),
+        "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "start": ss.start, "stops": ordered[1:], "optimize": ss.optimize,
+        "transit_sec": r["transit_total"], "driving_sec": r["driving_total"],
+        "fare": fare_summary(r["legs"])[0], "tz": ss.start.get("tz") or ""})
+    if not entry:
+        return
+    hist = ss.profile.setdefault("history", [])
+
+    def key(e):
+        return (e["start"].get("id"), tuple(sorted(x["id"] for x in e["stops"])))
+
+    if hist and key(hist[0]) == key(entry):
+        entry["id"] = hist[0]["id"]
+        hist[0] = entry
+    else:
+        hist.insert(0, entry)
+        del hist[MAX_HISTORY:]
+    persist()
+
+
+def history_when(h: dict) -> str:
+    try:
+        dt = datetime.fromisoformat(h["created"])
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        try:
+            dt = dt.astimezone(ZoneInfo(h["tz"])) if h.get("tz") else dt.astimezone(timezone.utc)
+            suffix = ""
+        except Exception:
+            dt, suffix = dt.astimezone(timezone.utc), " UTC"
+        return f"{dt:%d %b %Y, %H:%M}" + (suffix if h.get("tz") else " UTC")
+    except Exception:
+        return ""
 
 
 @st.dialog("Welcome to RouteGuide")
@@ -1295,6 +1582,8 @@ def top_bar():
     u = current_user()
     with st.container(key="topbar"):
         if u:
+            icon = ss.profile["settings"].get("avatar", "compass")
+            st.markdown(f"<div class='avatar'>{avatar_img(icon, '#ffffff', 20)}</div>", unsafe_allow_html=True)
             with st.popover(u["name"].split()[0][:14]):
                 st.markdown(f"**{safe(u['name'])}**", unsafe_allow_html=True)
                 st.caption(u["email"])
@@ -1434,6 +1723,65 @@ def auth_live_check() -> list[tuple[str, str]]:
     return rows
 
 
+def service_check() -> list[tuple[str, str]]:
+    """Calls every external service once with a tiny request and reports the real answer."""
+    rows: list[tuple[str, str]] = []
+
+    def run(name, fn):
+        try:
+            rows.append(("OK", f"{name}: {fn()}"))
+        except ApiError as e:
+            rows.append(("CHECK", f"{name}: {e}"))
+        except Exception as e:
+            rows.append(("CHECK", f"{name}: unexpected error ({type(e).__name__})."))
+
+    def places(mask):
+        def go():
+            r = _http("POST", PLACES_URL, json={"textQuery": "coffee Paris", "pageSize": 1}, headers={
+                "Content-Type": "application/json", "X-Goog-Api-Key": MAPS_KEY, "X-Goog-FieldMask": mask})
+            if r.status_code != 200:
+                _raise_for(r, "Places search")
+            return "works."
+        return go
+
+    def routes():
+        body = {"origin": {"location": {"latLng": {"latitude": 48.8584, "longitude": 2.2945}}},
+                "destination": {"location": {"latLng": {"latitude": 48.8606, "longitude": 2.3376}}},
+                "travelMode": "DRIVE"}
+        r = _http("POST", ROUTES_URL, json=body, headers={
+            "Content-Type": "application/json", "X-Goog-Api-Key": MAPS_KEY,
+            "X-Goog-FieldMask": "routes.duration"})
+        if r.status_code != 200:
+            _raise_for(r, "Routes API")
+        return "works."
+
+    def geocoding():
+        _legacy_json("https://maps.googleapis.com/maps/api/geocode/json",
+                     {"latlng": "48.8584,2.2945", "key": MAPS_KEY}, "Geocoding API")
+        return "works."
+
+    def timezone_api():
+        _legacy_json("https://maps.googleapis.com/maps/api/timezone/json",
+                     {"location": "48.8584,2.2945", "timestamp": int(time.time()), "key": MAPS_KEY}, "Time Zone API")
+        return "works."
+
+    def gemini():
+        gemini_json('Reply with the JSON {"ok": true}', "Respond with JSON only.")
+        return "works."
+
+    run("Places API (New), basic fields", places(FIELDS_LEAN))
+    run("Places API (New), ratings and opening hours", places(FIELDS_RICH))
+    run("Routes API", routes)
+    run("Geocoding API", geocoding)
+    run("Time Zone API", timezone_api)
+    run("Gemini", gemini)
+    if storage_enabled():
+        run("Cloud storage (Supabase)", storage_check)
+    else:
+        rows.append(("OK", "Cloud storage (Supabase): not configured (optional)."))
+    return rows
+
+
 def section_account():
     show_flash("account")
     if str(st.query_params.get("debug", "")) == "1":
@@ -1445,40 +1793,79 @@ def section_account():
                     (st.success if status == "OK" else st.error)(msg)
                 st.caption("Google's own redirect-URI list cannot be read from here: open the OAuth client in "
                            "Google Cloud and compare its Authorized redirect URI with the value above.")
+            if st.button("Check Google services and storage", key="svc_check"):
+                for status, msg in service_check():
+                    (st.success if status == "OK" else st.error)(msg)
             st.caption("No secret values are shown. Remove ?debug=1 from the address to hide this panel.")
     if ss.account_note:
         st.warning(ss.account_note)
         st.button("Retry loading my data", on_click=cb_retry_sync, key="retry_sync")
-    with st.expander("My places, favorites & settings"):
-        t1, t2, t3 = st.tabs(["Favorites", "Places", "Settings"])
+    with st.expander("My account"):
+        t1, t2, t3, t4 = st.tabs(["Settings", "Favorites", "History", "Places"])
         with t1:
+            cfg = ss.profile["settings"]
+            if ss.profile_email:
+                st.markdown("**Profile icon**")
+                keys = list(AVATARS)
+                for row in range(0, len(keys), 4):
+                    for col, k in zip(st.columns(4), keys[row:row + 4]):
+                        sel = cfg.get("avatar", "compass") == k
+                        col.markdown(avatar_tile(k, sel), unsafe_allow_html=True)
+                        col.button("Active" if sel else "Use", key=f"av_{k}", on_click=cb_set_avatar,
+                                   args=(k,), disabled=sel)
+            else:
+                st.info("Sign in to choose a profile icon and keep your settings.")
+            st.selectbox("Distance units", list(UNIT_LABELS.values()), key="set_units",
+                         index=list(UNIT_LABELS).index(cfg["units"]), on_change=cb_setting)
+            st.selectbox("Map data language", list(LANGS), key="set_lang", format_func=LANGS.get,
+                         index=list(LANGS).index(cfg["lang"]), on_change=cb_setting)
+            options = ["None"] + list(ss.profile["spots"])
+            current = cfg.get("default_start") if cfg.get("default_start") in ss.profile["spots"] else "None"
+            st.selectbox("Default starting address", options, index=options.index(current),
+                         key="set_default", on_change=cb_setting)
+            st.caption("Language applies to place names you search or add from now on. The default "
+                       "starting address is used automatically when you sign in.")
+        with t2:
             favs = ss.profile["favorites"]
             if not favs:
                 st.caption("No favorites yet. Build a day below, then press “Save as favorite”.")
             for f in favs:
                 st.markdown(card_html("★", f["name"],
-                                      [f"{len(f['stops'])} stops · from {f['start']['name']}"],
+                                      [f"{len(f['stops'])} stops · from {short_address(f['start']['name'])}"],
                                       "#d98a1f"), unsafe_allow_html=True)
                 c1, c2 = st.columns(2)
                 c1.button("Load & plan", key=f"fl_{f['id']}", on_click=cb_load_favorite, args=(f["id"],))
                 c2.button("Delete", key=f"fd_{f['id']}", on_click=cb_delete_favorite, args=(f["id"],))
-        with t2:
+        with t3:
+            hist = ss.profile["history"]
+            if not hist:
+                st.caption("Routes you build appear here automatically.")
+            for h in hist:
+                bits = []
+                if h.get("transit_sec") is not None:
+                    bits.append(f"Transit {fmt_dur(h['transit_sec'])}")
+                if h.get("driving_sec") is not None:
+                    bits.append(f"Drive {fmt_dur(h['driving_sec'])}")
+                if h.get("fare"):
+                    bits.append(h["fare"])
+                st.markdown(card_html(str(len(h["stops"])), h["name"], [history_when(h), " · ".join(bits)],
+                                      "#2f5bea"), unsafe_allow_html=True)
+                c1, c2, c3 = st.columns(3)
+                c1.button("Open", key=f"ho_{h['id']}", on_click=cb_load_history, args=(h["id"],))
+                c2.button("Favorite", key=f"hf_{h['id']}", on_click=cb_history_to_favorite, args=(h["id"],))
+                c3.button("Delete", key=f"hd_{h['id']}", on_click=cb_delete_history, args=(h["id"],))
+            if hist:
+                st.button("Clear history", on_click=cb_clear_history, key="hist_clear")
+        with t4:
             spots = ss.profile["spots"]
             if not spots:
-                st.caption("No saved places yet. Set a start point, then use “Save place”.")
+                st.caption("No saved places yet. Set a start address, then use “Save place”.")
             for i, (name, p) in enumerate(spots.items()):
                 st.markdown(card_html(name[:1].upper(), name, [p.get("address") or p["name"]], "#0f9d8a"),
                             unsafe_allow_html=True)
                 c1, c2 = st.columns(2)
                 c1.button("Use as start", key=f"su_{i}", on_click=cb_use_saved, args=(name,))
                 c2.button("Delete", key=f"sd_{i}", on_click=cb_delete_spot, args=(name,))
-        with t3:
-            cfg = ss.profile["settings"]
-            st.selectbox("Distance units", list(UNIT_LABELS.values()), key="set_units",
-                         index=list(UNIT_LABELS).index(cfg["units"]), on_change=cb_setting)
-            st.selectbox("Map data language", list(LANGS), key="set_lang", format_func=LANGS.get,
-                         index=list(LANGS).index(cfg["lang"]), on_change=cb_setting)
-            st.caption("Language applies to place names you search or add from now on.")
         if not ss.profile_email:
             st.caption("Guest data lives only in this session." if AUTH_ENABLED else
                        "Sign-in is not configured, so data lives only in this session.")
@@ -1495,8 +1882,12 @@ def set_start(place: dict, source: str):
     except ApiError as e:
         ss.tz_error = str(e)
         log.warning("time zone lookup failed: %s", e)
-    ss.start = {"id": place.get("id") or "start", "name": place["name"],
-                "address": place.get("address", ""), "lat": place["lat"],
+    address = "" if looks_like_coords(place.get("address")) else place.get("address", "")
+    name = place["name"]
+    if looks_like_coords(name):
+        name = short_address(address) if address else "Selected address"
+    ss.start = {"id": place.get("id") or "start", "name": name,
+                "address": address, "lat": place["lat"],
                 "lng": place["lng"], "source": source, "tz": tz}
     ss.start_results, ss.stop_results = [], []
     ss.ai_picks, ss.plan = [], None
@@ -1512,13 +1903,16 @@ def cb_gps_retry():
 
 
 def cb_gps_accept():
-    set_start(ss.gps_candidate, "gps")
+    cands = ss.gps_candidates
+    i = ss.get(f"gps_choice_{ss.gps_no}", 0)
+    if cands and 0 <= i < len(cands):
+        set_start(dict(cands[i]), "gps")
 
 
 def cb_gps_reject():
-    ss.gps_candidate = None
+    ss.gps_candidates = []
     ss.gps_state = "idle"
-    flash("start", "info", "OK, please pick a saved spot or search for an address.")
+    flash("start", "info", "No problem. Type your full street address in the Search tab.")
 
 
 def cb_use_saved(name: str):
@@ -1564,34 +1958,39 @@ def cb_save_spot(key: str):
 def gps_tab():
     state = ss.gps_state
     if state == "pending":
-        st.caption("Your browser will ask for permission to use your location. "
-                   "You can also use the Saved spots or Search tabs at any time.")
+        st.caption("Your browser will ask for permission to use your location. We turn it into a street "
+                   "address for you, so you never need to type coordinates.")
         loc = get_geolocation()
         if loc:
             coords = loc.get("coords") if isinstance(loc, dict) else None
             if coords and coords.get("latitude") is not None:
-                lat, lng = coords["latitude"], coords["longitude"]
+                ss.gps_error = ""
                 try:
-                    addr = reverse_geocode(lat, lng)
-                except ApiError:
-                    addr = None
-                ss.gps_candidate = {
-                    "id": "gps", "name": "Current location",
-                    "address": addr or f"{lat:.5f}, {lng:.5f}", "lat": lat, "lng": lng}
-                ss.gps_state = "found"
+                    ss.gps_candidates = reverse_geocode_candidates(coords["latitude"], coords["longitude"])
+                except ApiError as e:
+                    ss.gps_candidates, ss.gps_error = [], str(e)
+                ss.gps_no += 1
+                ss.gps_state = "found" if ss.gps_candidates else "noaddr"
             else:
                 ss.gps_state = "denied"   # BR-02: never crash, fall back
             st.rerun()
     elif state == "found":
-        cand = ss.gps_candidate
-        st.markdown(f"**Detected location**  \n<span class='sub'>{safe(cand['address'])}</span>",
-                    unsafe_allow_html=True)
+        cands = ss.gps_candidates
+        st.markdown("**Is this your address?**")
+        st.radio("Your address", range(len(cands)), key=f"gps_choice_{ss.gps_no}",
+                 label_visibility="collapsed", format_func=lambda i: cands[i]["address"])
         c1, c2 = st.columns(2)
-        c1.button("Use this location", on_click=cb_gps_accept, key="gps_ok")
-        c2.button("Not here", on_click=cb_gps_reject, key="gps_no")
+        c1.button("Use this address", on_click=cb_gps_accept, key="gps_ok")
+        c2.button("Another address", on_click=cb_gps_reject, key="gps_no")
+    elif state == "noaddr":
+        st.info("We found your location but could not turn it into a street address. "
+                "Please type your full street address in the Search tab.")
+        if ss.gps_error:
+            st.caption(ss.gps_error)
+        st.button("Try location again", on_click=cb_gps_retry, key="gps_retry2")
     elif state == "denied":
-        st.info("Location access is unavailable or was denied. No problem: use the "
-                "**Saved spots** or **Search** tab to set your starting point.")
+        st.info("Location access is unavailable or was denied. No problem: type your full street "
+                "address in the **Search** tab, or pick a saved address.")
         st.button("Try location again", on_click=cb_gps_retry, key="gps_retry")
     else:
         st.button("Use my current location", on_click=cb_gps_retry, key="gps_use")
@@ -1607,25 +2006,27 @@ def saved_tab():
 
 
 def start_search_tab():
+    st.caption("Type your full street address. Matching addresses are suggested below.")
     with st.form("start_form"):
-        q = st.text_input("Address or place", placeholder="e.g. Konak Square, Izmir")
-        go = st.form_submit_button("Search", use_container_width=True)
+        q = st.text_input("Full street address", placeholder="Street and number, district, city")
+        go = st.form_submit_button("Find address", use_container_width=True)
     if go:
         if not q.strip():
-            st.warning("Please type an address or place name.")
+            st.warning("Please type your street address.")
         else:
             try:
                 ss.start_results = places_search(q.strip(), n=5)
                 ss.start_search_no += 1
                 if not ss.start_results:
-                    st.error("No match found. Check the spelling or add the city name.")
+                    st.error("No address found. Add the street number, district and city and try again.")
             except ApiError as e:
                 st.error(friendly(e))
     if ss.start_results:
         res = ss.start_results
-        st.radio("Select the correct match", range(len(res)), key=f"start_radio_{ss.start_search_no}",
-                 format_func=lambda i: f"{res[i]['name']} - {res[i]['address']}")
-        st.button("Set as starting point", on_click=cb_set_start_from_results, key="start_set")
+        st.radio("Select your address", range(len(res)), key=f"start_radio_{ss.start_search_no}",
+                 format_func=lambda i: place_label(res[i]))
+        st.caption("Not the right one? Add the street number, district and city, then search again.")
+        st.button("Use this address", on_click=cb_set_start_from_results, key="start_set")
 
 
 def section_start():
@@ -1679,7 +2080,7 @@ def pick_card(p: dict):
 def tab_search_stop(full: bool):
     anchor = ss.stops[-1] if ss.stops else ss.start
     with st.form("stop_form"):
-        q = st.text_input("Venue name or address", placeholder="e.g. Kemeralti Bazaar")
+        q = st.text_input("Venue name or full address", placeholder="e.g. Kemeralti Bazaar, Konak, Izmir")
         go = st.form_submit_button("Search", use_container_width=True, disabled=full)
     if go:
         if not q.strip():
@@ -1953,6 +2354,7 @@ def generate():
         "export_url": maps_url(start, seq[1:], "driving"),
         "elapsed": elapsed,
     }
+    record_history()
 
 
 def cmp_html(t_total, d_total) -> str:
