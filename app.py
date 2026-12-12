@@ -85,6 +85,15 @@ _AVATAR_SHAPES = {
     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
 }
 
+AVATAR_COLORS = {
+    "compass": ("#2f5bea", "#0ea5c6"), "pin": ("#ef4444", "#f97316"), "map": ("#10b981", "#0ea5c6"),
+    "bus": ("#f59e0b", "#ef4444"), "train": ("#7c5cf0", "#2f5bea"), "plane": ("#0ea5e9", "#6366f1"),
+    "bike": ("#22c55e", "#84cc16"), "mountain": ("#3b82f6", "#1e3a8a"), "sun": ("#fbbf24", "#f97316"),
+    "moon": ("#6366f1", "#a855f7"), "camera": ("#ec4899", "#f43f5e"), "coffee": ("#b45309", "#f59e0b"),
+    "leaf": ("#16a34a", "#4ade80"), "star": ("#facc15", "#f59e0b"), "heart": ("#f43f5e", "#ec4899"),
+    "globe": ("#14b8a6", "#3b82f6"),
+}
+
 # label -> (Places query, default stay in minutes, best time of day)
 CATEGORIES = {
     "Café": {"q": "best cafe", "stay": 45, "slot": "any"},
@@ -162,8 +171,12 @@ def _secret(name: str, default=None):
     return os.environ.get(name, default)
 
 
-MAPS_KEY = _secret("GOOGLE_MAPS_API_KEY")
-GEMINI_KEY = _secret("GEMINI_API_KEY")
+def _clean_key(v):
+    return str(v).strip().strip("\"'").strip() if v else v
+
+
+MAPS_KEY = _clean_key(_secret("GOOGLE_MAPS_API_KEY"))
+GEMINI_KEY = _clean_key(_secret("GEMINI_API_KEY"))
 GEMINI_MODEL = _secret("GEMINI_MODEL", "gemini-3.5-flash-lite")
 # If the chosen model returns 404 (retired / not available to this project),
 # the next ones are tried automatically.
@@ -234,13 +247,13 @@ button[data-baseweb="tab"]{font-weight:600}
 /* account chip (top right) */
 .st-key-topbar{flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;
   gap:.55rem!important;margin:-.3rem 0 .5rem}
-.avatar{width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(135deg,#2f5bea,#0ea5c6);box-shadow:0 2px 6px rgba(47,91,234,.3)}
+.avatar{display:block;line-height:0;border-radius:50%;box-shadow:0 2px 8px rgba(16,42,76,.28)}
+.st-key-open_login button{background:linear-gradient(135deg,#2f5bea,#0ea5c6)!important;color:#fff!important;border:none!important}
 .avt{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.45rem .2rem;border-radius:12px;
   border:1px solid #e1e8f5;background:#fff;margin-bottom:.3rem}
 .avt span{font-size:.68rem;font-weight:600;opacity:.8}
-.avt.on{border-color:transparent;background:linear-gradient(135deg,#2f5bea,#0ea5c6);color:#fff}
-.avt.on span{opacity:1}
+.avt.on{border-color:#2f5bea;background:#f3f7fd;box-shadow:0 0 0 3px rgba(47,91,234,.2)}
+.avt.on span{opacity:1;color:#2f5bea}
 .st-key-topbar>div{width:auto!important}
 .st-key-topbar button{width:auto!important;padding:.15rem .95rem!important;border-radius:999px!important;
   font-weight:600!important;background:#fff!important;border:1.5px solid #2f5bea!important;color:#2f5bea!important}
@@ -387,21 +400,31 @@ def card_html(badge: str, name: str, lines: list[str], color: str) -> str:
             f"<div class='tx'><b>{safe(name)}</b>{sub}</div></div>")
 
 
-def avatar_svg(key: str, stroke: str = "#ffffff", size: int = 24) -> str:
+def avatar_svg(key: str, size: int = 48) -> str:
+    """Round, colourful profile badge: gradient disc, soft highlight, white glyph and sparkles."""
+    c1, c2 = AVATAR_COLORS.get(key, AVATAR_COLORS["compass"])
     shapes = _AVATAR_SHAPES.get(key, _AVATAR_SHAPES["compass"])
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24" '
-            f'fill="none" stroke="{stroke}" stroke-width="1.8" stroke-linecap="round" '
-            f'stroke-linejoin="round">{shapes}</svg>')
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 48 48">'
+        f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c1}"/>'
+        f'<stop offset="1" stop-color="{c2}"/></linearGradient>'
+        '<radialGradient id="h" cx="0.3" cy="0.22" r="0.65"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/>'
+        '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
+        '<circle cx="24" cy="24" r="23" fill="url(#g)"/><circle cx="24" cy="24" r="23" fill="url(#h)"/>'
+        '<g transform="translate(11 11) scale(1.1)" fill="rgba(255,255,255,0.28)" stroke="#fff" '
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + shapes + '</g>'
+        '<path d="M39 7l1.1 2.6 2.6 1.1-2.6 1.1L39 14.4l-1.1-2.6-2.6-1.1 2.6-1.1z" fill="#fff" opacity="0.9"/>'
+        '<circle cx="9" cy="39" r="1.4" fill="#fff" opacity="0.7"/></svg>')
 
 
-def avatar_img(key: str, stroke: str = "#ffffff", size: int = 22) -> str:
-    b64 = base64.b64encode(avatar_svg(key, stroke, size).encode()).decode()
+def avatar_img(key: str, size: int = 40) -> str:
+    b64 = base64.b64encode(avatar_svg(key, size).encode()).decode()
     return f'<img alt="" width="{size}" height="{size}" src="data:image/svg+xml;base64,{b64}"/>'
 
 
 def avatar_tile(key: str, selected: bool) -> str:
-    img = avatar_img(key, "#ffffff" if selected else "#2f5bea", 30)
-    return f"<div class='avt{' on' if selected else ''}'>{img}<span>{AVATARS[key]}</span></div>"
+    return (f"<div class='avt{' on' if selected else ''}'>{avatar_img(key, 46)}"
+            f"<span>{AVATARS[key]}</span></div>")
 
 
 # --------------------------------------------------------------------------
@@ -413,6 +436,7 @@ def empty_profile() -> dict:
 
 
 DEFAULTS = dict(
+    account_open=False,
     profile=empty_profile(), profile_email=None, welcome_shown=False, show_login=False, account_note="", sync_ok=True, tz_error=None,
     start=None, stops=[],
     gps_state="pending", gps_candidates=[], gps_no=0, gps_error="",
@@ -638,6 +662,9 @@ def _http(method: str, url: str, **kw):
     raise last or ApiError("The service is unavailable.")
 
 
+BILLING_HINT = ("Link a billing account to the Google Cloud project that owns this API key: "
+                "Console > Billing > Link a billing account (choose your free-trial account), "
+                "then wait a few minutes.")
 API_NAMES = {"Places search": "Places API (New)", "Routes API": "Routes API",
              "Gemini": "Gemini API (Generative Language API)", "Geocoding API": "Geocoding API",
              "Time Zone API": "Time Zone API"}
@@ -658,7 +685,15 @@ def explain_google_error(r, what: str) -> str:
             reason = str(d["reason"])
             break
     low, api = msg.lower(), API_NAMES.get(what, what)
-    if reason == "SERVICE_DISABLED" or "has not been used" in low or "is disabled" in low:
+    project = ""
+    for d in err.get("details") or []:
+        meta = d.get("metadata") if isinstance(d, dict) else None
+        if isinstance(meta, dict) and meta.get("consumer"):
+            project = f" (key project: {str(meta['consumer']).replace('projects/', '')})"
+            break
+    if "billing" in low:
+        hint = BILLING_HINT
+    elif reason == "SERVICE_DISABLED" or "has not been used" in low or "is disabled" in low:
         hint = f'Enable "{api}" for this Google Cloud project (APIs & Services > Library).'
     elif reason == "API_KEY_SERVICE_BLOCKED" or "are blocked" in low:
         hint = (f'The API key is restricted and does not allow "{api}". Add it under '
@@ -667,8 +702,6 @@ def explain_google_error(r, what: str) -> str:
         hint = "The API key is wrong or deleted. Create a new key and update the app secrets."
     elif reason.startswith("API_KEY_") or "referer" in low or "ip address" in low:
         hint = "The key has an Application restriction. Set Application restrictions to None."
-    elif "billing" in low:
-        hint = "Billing is not enabled for this Google Cloud project."
     elif what == "Gemini":
         hint = "Create a new key in Google AI Studio and update GEMINI_API_KEY."
     elif status == "PERMISSION_DENIED" or r.status_code == 403:
@@ -676,7 +709,7 @@ def explain_google_error(r, what: str) -> str:
                 "and that billing is linked to the project.")
     else:
         hint = ""
-    head = f"{what}: Google says {status or r.status_code}" + (f" ({reason})" if reason else "")
+    head = f"{what}: Google says {status or r.status_code}" + (f" ({reason})" if reason else "") + project
     return f"{head}. {msg[:180]} {hint}".replace("  ", " ").strip()
 
 
@@ -703,13 +736,17 @@ def _legacy_json(url: str, params: dict, what: str) -> dict:
     status = data.get("status")
     if status in ("OK", "ZERO_RESULTS"):
         return data
-    msg = str(data.get("error_message") or data.get("errorMessage") or "")[:200]
+    msg = re.sub(r"\s*Learn more at \S+", "", str(data.get("error_message") or data.get("errorMessage") or ""))
+    msg = re.sub(r"https://console\.cloud\.google\.com/\S+", "the Google Cloud Console", msg)[:200]
     if status in ("OVER_QUERY_LIMIT", "OVER_DAILY_LIMIT"):
         raise QuotaError(f"{what}: quota exceeded.")
     hint = ""
     if status == "REQUEST_DENIED":
-        hint = (f' Enable "{what}" for the project, allow it in the key\'s API restrictions '
-                "and make sure billing is linked.")
+        if "billing" in msg.lower():
+            hint = " " + BILLING_HINT
+        else:
+            hint = (f' Enable "{what}" for the project, allow it in the key\'s API restrictions '
+                    "and make sure billing is linked.")
     raise ApiError(f"{what}: Google says {status}. {msg}{hint}".replace("  ", " ").strip())
 
 
@@ -1316,6 +1353,25 @@ def merge_profile(data) -> dict:
     return prof
 
 
+def supabase_key_kind() -> str:
+    """What kind of Supabase key was pasted: service_role / secret (correct) or anon / publishable (wrong)."""
+    k = str(SUPABASE_KEY or "")
+    if k.startswith("sb_secret_"):
+        return "secret"
+    if k.startswith("sb_publishable_"):
+        return "publishable"
+    if k.count(".") == 2:
+        try:
+            return str(json.loads(_unb64(k.split(".")[1])).get("role", "unknown"))
+        except Exception:
+            return "unknown"
+    return "unknown"
+
+
+GRANT_SQL = ("grant usage on schema public to service_role; "
+             "grant select, insert, update, delete on table public.user_data to service_role;")
+
+
 def sb_explain(r, action: str) -> str:
     try:
         body = r.json()
@@ -1329,7 +1385,15 @@ def sb_explain(r, action: str) -> str:
     elif r.status_code == 404:
         hint = "SUPABASE_URL looks wrong. Use the Project URL, for example https://xxxx.supabase.co"
     elif r.status_code in (401, 403):
-        hint = "SUPABASE_SERVICE_KEY is wrong. Use the service_role (or secret) key of this project."
+        kind = supabase_key_kind()
+        if kind in ("anon", "publishable"):
+            hint = (f"SUPABASE_SERVICE_KEY holds the public key ({kind}). Paste the service_role (legacy tab) "
+                    "or the secret key instead.")
+        elif "permission denied" in msg.lower():
+            hint = (f"The key is fine (type: {kind}) but the role has no rights on the table. "
+                    f"In Supabase SQL Editor run: {GRANT_SQL}")
+        else:
+            hint = f"SUPABASE_SERVICE_KEY is wrong (type: {kind}). Use the service_role or secret key of this project."
     else:
         hint = ""
     return f"Storage: could not {action} (HTTP {r.status_code}). {msg[:150]} {hint}".replace("  ", " ").strip()
@@ -1342,7 +1406,7 @@ def storage_check() -> str:
               headers=_sb_headers())
     if r.status_code != 200:
         raise ApiError(sb_explain(r, "reach the table"))
-    return "the table user_data is reachable."
+    return f"the table user_data is reachable (key type: {supabase_key_kind()})."
 
 
 def load_profile(email: str) -> dict:
@@ -1577,24 +1641,123 @@ def cb_open_login():
     ss.show_login = True
 
 
+def cb_open_account():
+    ss.account_open = True
+
+
+def _act(fn, *args, reopen: bool = True):
+    """Runs an account action, then refreshes the whole page (and reopens the dialog if wanted)."""
+    fn(*args)
+    ss.account_open = reopen
+    st.rerun()
+
+
+@st.dialog("My account", width="large")
+def account_dialog():
+    show_flash("account")
+    u = current_user()
+    if u:
+        icon = ss.profile["settings"].get("avatar", "compass")
+        st.markdown(f"<div class='startcard' style='display:flex;gap:.8rem;align-items:center'>"
+                    f"{avatar_img(icon, 44)}<div><b>{safe(u['name'])}</b>"
+                    f"<div class='sub'>{safe(u['email'])} · "
+                    f"{'synced to your account' if storage_enabled() else 'stored for this session only'}</div></div></div>",
+                    unsafe_allow_html=True)
+    else:
+        st.info("You are browsing as a guest. Sign in to keep your places, favorites, history and settings.")
+    t1, t2, t3, t4 = st.tabs(["Settings", "Favorites", "History", "Places"])
+    with t1:
+        cfg = ss.profile["settings"]
+        if u:
+            st.markdown("**Choose your profile icon**")
+            keys = list(AVATARS)
+            for row in range(0, len(keys), 4):
+                for col, k in zip(st.columns(4), keys[row:row + 4]):
+                    sel = cfg.get("avatar", "compass") == k
+                    col.markdown(avatar_tile(k, sel), unsafe_allow_html=True)
+                    if col.button("Active" if sel else "Use", key=f"ad_av_{k}", disabled=sel):
+                        _act(cb_set_avatar, k)
+        else:
+            st.caption("Profile icons are available after you sign in.")
+        st.selectbox("Distance units", list(UNIT_LABELS.values()), key="set_units",
+                     index=list(UNIT_LABELS).index(cfg["units"]))
+        st.selectbox("Map data language", list(LANGS), key="set_lang", format_func=LANGS.get,
+                     index=list(LANGS).index(cfg["lang"]))
+        options = ["None"] + list(ss.profile["spots"])
+        current = cfg.get("default_start") if cfg.get("default_start") in ss.profile["spots"] else "None"
+        st.selectbox("Default starting address", options, index=options.index(current), key="set_default")
+        st.caption("Language applies to place names you search or add from now on. The default "
+                   "starting address is used automatically when you sign in.")
+        if st.button("Save settings", key="ad_save", type="primary"):
+            _act(cb_setting)
+    with t2:
+        favs = ss.profile["favorites"]
+        if not favs:
+            st.caption("No favorites yet. Build a day, then press “Save as favorite”.")
+        for f in favs:
+            st.markdown(card_html("★", f["name"],
+                                  [f"{len(f['stops'])} stops · from {short_address(f['start']['name'])}"],
+                                  "#d98a1f"), unsafe_allow_html=True)
+            c1, c2 = st.columns(2)
+            if c1.button("Load & plan", key=f"ad_fl_{f['id']}"):
+                _act(cb_load_favorite, f["id"], reopen=False)
+            if c2.button("Delete", key=f"ad_fd_{f['id']}"):
+                _act(cb_delete_favorite, f["id"])
+    with t3:
+        hist = ss.profile["history"]
+        if not hist:
+            st.caption("Routes you build appear here automatically.")
+        for h in hist:
+            bits = []
+            if h.get("transit_sec") is not None:
+                bits.append(f"Transit {fmt_dur(h['transit_sec'])}")
+            if h.get("driving_sec") is not None:
+                bits.append(f"Drive {fmt_dur(h['driving_sec'])}")
+            if h.get("fare"):
+                bits.append(h["fare"])
+            st.markdown(card_html(str(len(h["stops"])), h["name"], [history_when(h), " · ".join(bits)],
+                                  "#2f5bea"), unsafe_allow_html=True)
+            c1, c2, c3 = st.columns(3)
+            if c1.button("Open", key=f"ad_ho_{h['id']}"):
+                _act(cb_load_history, h["id"], reopen=False)
+            if c2.button("Favorite", key=f"ad_hf_{h['id']}"):
+                _act(cb_history_to_favorite, h["id"])
+            if c3.button("Delete", key=f"ad_hd_{h['id']}"):
+                _act(cb_delete_history, h["id"])
+        if hist and st.button("Clear history", key="ad_hclear"):
+            _act(cb_clear_history)
+    with t4:
+        spots = ss.profile["spots"]
+        if not spots:
+            st.caption("No saved places yet. Set a start address, then use “Save place”.")
+        for i, (name, p) in enumerate(spots.items()):
+            st.markdown(card_html(name[:1].upper(), name, [p.get("address") or p["name"]], "#0f9d8a"),
+                        unsafe_allow_html=True)
+            c1, c2 = st.columns(2)
+            if c1.button("Use as start", key=f"ad_su_{i}"):
+                _act(cb_use_saved, name, reopen=False)
+            if c2.button("Delete", key=f"ad_sd_{i}"):
+                _act(cb_delete_spot, name)
+    if u and st.button("Sign out", key="ad_logout"):
+        _act(cb_logout, reopen=False)
+
+
 def top_bar():
-    """Account chip in the top-right corner + one-time sign-in pop-up when the app opens."""
+    """Top-right corner: account chip (signed in) or Account + Sign in (guest)."""
     u = current_user()
     with st.container(key="topbar"):
         if u:
             icon = ss.profile["settings"].get("avatar", "compass")
-            st.markdown(f"<div class='avatar'>{avatar_img(icon, '#ffffff', 20)}</div>", unsafe_allow_html=True)
-            with st.popover(u["name"].split()[0][:14]):
-                st.markdown(f"**{safe(u['name'])}**", unsafe_allow_html=True)
-                st.caption(u["email"])
-                st.caption("Synced to your account" if storage_enabled()
-                           else "Stored for this session only")
-                st.button("Sign out", on_click=cb_logout, key="logout")
+            st.markdown(f"<div class='avatar'>{avatar_img(icon, 36)}</div>", unsafe_allow_html=True)
+            st.button(u["name"].split()[0][:14], on_click=cb_open_account, key="open_account")
         else:
+            st.button("Account", on_click=cb_open_account, key="open_account")
             st.button("Sign in", on_click=cb_open_login, key="open_login")
     if not u and ss.pop("show_login", False):
         ss.welcome_shown = True
         login_dialog()
+    elif ss.pop("account_open", False):
+        account_dialog()
     elif not u and AUTH_ENABLED and not ss.welcome_shown and (not CUSTOM_AUTH or ss.token_checked):
         ss.welcome_shown = True          # shown once per session, even if closed with X
         login_dialog()
@@ -1782,10 +1945,32 @@ def service_check() -> list[tuple[str, str]]:
     return rows
 
 
+def key_fingerprint(k) -> str:
+    k = str(k or "")
+    return f"{k[:6]}…{k[-4:]} ({len(k)} characters)" if len(k) > 12 else f"({len(k)} characters)"
+
+
+def key_report() -> list[tuple[str, str]]:
+    """Which Maps key is the app really using? Shown masked, never in full."""
+    mk, gk = str(MAPS_KEY or ""), str(GEMINI_KEY or "")
+    rows = [("OK", f"GOOGLE_MAPS_API_KEY in use: {key_fingerprint(mk)}. Compare it with the key you see in "
+                   "Google Cloud > APIs & Services > Credentials > your key > Show key.")]
+    if mk and mk == gk:
+        rows.append(("CHECK", "GOOGLE_MAPS_API_KEY and GEMINI_API_KEY are the SAME key. They must be two different "
+                              "keys: the Maps key comes from Google Cloud > Credentials (project with billing)."))
+    if mk and not mk.startswith("AIza"):
+        rows.append(("CHECK", "Google API keys normally start with AIza. This value does not look like one."))
+    if mk and len(mk) != 39:
+        rows.append(("CHECK", f"Google API keys have 39 characters, this one has {len(mk)}. It may be cut or have extra text."))
+    return rows
+
+
 def section_account():
     show_flash("account")
     if str(st.query_params.get("debug", "")) == "1":
         with st.expander("Sign-in diagnostics (admin)", expanded=True):
+            for status, msg in key_report():
+                (st.success if status == "OK" else st.error)(msg)
             for status, msg in auth_diagnostics():
                 (st.success if status == "OK" else st.error)(msg)
             if st.button("Test the Google credentials now", key="live_check"):
@@ -1800,75 +1985,6 @@ def section_account():
     if ss.account_note:
         st.warning(ss.account_note)
         st.button("Retry loading my data", on_click=cb_retry_sync, key="retry_sync")
-    with st.expander("My account"):
-        t1, t2, t3, t4 = st.tabs(["Settings", "Favorites", "History", "Places"])
-        with t1:
-            cfg = ss.profile["settings"]
-            if ss.profile_email:
-                st.markdown("**Profile icon**")
-                keys = list(AVATARS)
-                for row in range(0, len(keys), 4):
-                    for col, k in zip(st.columns(4), keys[row:row + 4]):
-                        sel = cfg.get("avatar", "compass") == k
-                        col.markdown(avatar_tile(k, sel), unsafe_allow_html=True)
-                        col.button("Active" if sel else "Use", key=f"av_{k}", on_click=cb_set_avatar,
-                                   args=(k,), disabled=sel)
-            else:
-                st.info("Sign in to choose a profile icon and keep your settings.")
-            st.selectbox("Distance units", list(UNIT_LABELS.values()), key="set_units",
-                         index=list(UNIT_LABELS).index(cfg["units"]), on_change=cb_setting)
-            st.selectbox("Map data language", list(LANGS), key="set_lang", format_func=LANGS.get,
-                         index=list(LANGS).index(cfg["lang"]), on_change=cb_setting)
-            options = ["None"] + list(ss.profile["spots"])
-            current = cfg.get("default_start") if cfg.get("default_start") in ss.profile["spots"] else "None"
-            st.selectbox("Default starting address", options, index=options.index(current),
-                         key="set_default", on_change=cb_setting)
-            st.caption("Language applies to place names you search or add from now on. The default "
-                       "starting address is used automatically when you sign in.")
-        with t2:
-            favs = ss.profile["favorites"]
-            if not favs:
-                st.caption("No favorites yet. Build a day below, then press “Save as favorite”.")
-            for f in favs:
-                st.markdown(card_html("★", f["name"],
-                                      [f"{len(f['stops'])} stops · from {short_address(f['start']['name'])}"],
-                                      "#d98a1f"), unsafe_allow_html=True)
-                c1, c2 = st.columns(2)
-                c1.button("Load & plan", key=f"fl_{f['id']}", on_click=cb_load_favorite, args=(f["id"],))
-                c2.button("Delete", key=f"fd_{f['id']}", on_click=cb_delete_favorite, args=(f["id"],))
-        with t3:
-            hist = ss.profile["history"]
-            if not hist:
-                st.caption("Routes you build appear here automatically.")
-            for h in hist:
-                bits = []
-                if h.get("transit_sec") is not None:
-                    bits.append(f"Transit {fmt_dur(h['transit_sec'])}")
-                if h.get("driving_sec") is not None:
-                    bits.append(f"Drive {fmt_dur(h['driving_sec'])}")
-                if h.get("fare"):
-                    bits.append(h["fare"])
-                st.markdown(card_html(str(len(h["stops"])), h["name"], [history_when(h), " · ".join(bits)],
-                                      "#2f5bea"), unsafe_allow_html=True)
-                c1, c2, c3 = st.columns(3)
-                c1.button("Open", key=f"ho_{h['id']}", on_click=cb_load_history, args=(h["id"],))
-                c2.button("Favorite", key=f"hf_{h['id']}", on_click=cb_history_to_favorite, args=(h["id"],))
-                c3.button("Delete", key=f"hd_{h['id']}", on_click=cb_delete_history, args=(h["id"],))
-            if hist:
-                st.button("Clear history", on_click=cb_clear_history, key="hist_clear")
-        with t4:
-            spots = ss.profile["spots"]
-            if not spots:
-                st.caption("No saved places yet. Set a start address, then use “Save place”.")
-            for i, (name, p) in enumerate(spots.items()):
-                st.markdown(card_html(name[:1].upper(), name, [p.get("address") or p["name"]], "#0f9d8a"),
-                            unsafe_allow_html=True)
-                c1, c2 = st.columns(2)
-                c1.button("Use as start", key=f"su_{i}", on_click=cb_use_saved, args=(name,))
-                c2.button("Delete", key=f"sd_{i}", on_click=cb_delete_spot, args=(name,))
-        if not ss.profile_email:
-            st.caption("Guest data lives only in this session." if AUTH_ENABLED else
-                       "Sign-in is not configured, so data lives only in this session.")
 
 
 # --------------------------------------------------------------------------
