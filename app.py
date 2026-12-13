@@ -584,6 +584,8 @@ def build_css(dark: bool) -> str:
           --rg-why-bg: rgba(96, 165, 250, 0.12);
           --rg-why-bd: rgba(96, 165, 250, 0.34);
           --rg-why-fg: #dbeafe;
+          --rg-alert-bg: rgba(30, 41, 59, 0.94);
+          --rg-alert-bd: #3b4f75;
           --rg-hero-bg: radial-gradient(circle at 88% 10%, rgba(56,189,248,.22), transparent 45%),
                         linear-gradient(120deg, #0f172a 0%, #1e3a8a 55%, #0e7490 100%);
         }
@@ -604,7 +606,9 @@ def build_css(dark: bool) -> str:
         [data-baseweb="radio"] p,
         [data-testid="stCheckbox"] label,
         [data-testid="stCheckbox"] label p,
-        [data-testid="stWidgetLabel"] p {
+        [data-testid="stWidgetLabel"],
+        [data-testid="stWidgetLabel"] p,
+        [data-testid="stWidgetLabel"] span {
           color: var(--rg-text) !important;
         }
         [data-testid="stDialog"] [role="dialog"],
@@ -634,31 +638,46 @@ def build_css(dark: bool) -> str:
           border-color: var(--rg-border) !important;
         }
         [role="option"]:hover, [aria-selected="true"] {
-          background-color: rgba(59, 130, 246, .24) !important;
+          background-color: rgba(59, 130, 246, .20) !important;
         }
         [data-testid="stVerticalBlockBorderWrapper"] {
           border-color: var(--rg-border) !important;
-          background: rgba(19, 28, 49, .80) !important;
+          background: var(--rg-surface) !important;
         }
-        [data-testid="stExpander"] {
+        [data-testid="stExpander"],
+        [data-testid="stExpander"] details {
           background: var(--rg-surface) !important;
           border-color: var(--rg-border) !important;
         }
-        [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] summary span,
+        [data-testid="stExpander"] summary svg {
           color: var(--rg-text) !important;
+          fill: var(--rg-text) !important;
         }
         [data-testid="stAlert"] {
-          background-color: rgba(30, 41, 59, 0.85) !important;
+          background-color: var(--rg-alert-bg) !important;
           color: var(--rg-text) !important;
-          border-color: var(--rg-border) !important;
+          border: 1px solid var(--rg-alert-bd) !important;
         }
-        [data-testid="stAlert"] p { color: var(--rg-text) !important; }
-        [data-testid="stCaptionContainer"], .stCaption, [data-testid="stCaptionContainer"] p {
+        [data-testid="stAlert"] p,
+        [data-testid="stAlert"] span,
+        [data-testid="stAlert"] strong,
+        [data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+        [data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
+          color: var(--rg-text) !important;
+          background: transparent !important;
+        }
+        [data-testid="stCaptionContainer"], .stCaption,
+        [data-testid="stCaptionContainer"] p,
+        [data-testid="stCaptionContainer"] span {
           color: var(--rg-muted) !important;
         }
         [data-testid="stDivider"], hr { border-color: var(--rg-border) !important; }
-        button[data-baseweb="tab"] { color: var(--rg-muted) !important; }
-        button[data-baseweb="tab"][aria-selected="true"] { color: var(--rg-accent) !important; }
+        button[data-baseweb="tab"], button[data-baseweb="tab"] p { color: var(--rg-muted) !important; }
+        button[data-baseweb="tab"][aria-selected="true"],
+        button[data-baseweb="tab"][aria-selected="true"] p { color: var(--rg-accent) !important; }
         [data-testid^="stBaseButton-secondary"],
         [data-testid="stBaseLinkButton-secondary"],
         [data-testid="stBaseButton-secondaryFormSubmit"] {
@@ -666,12 +685,26 @@ def build_css(dark: bool) -> str:
           color: var(--rg-text) !important;
           border-color: var(--rg-border) !important;
         }
+        [data-testid^="stBaseButton-secondary"] p,
+        [data-testid^="stBaseButton-secondary"] span,
+        [data-testid="stBaseLinkButton-secondary"] p,
+        [data-testid="stBaseLinkButton-secondary"] span,
+        [data-testid="stBaseButton-secondaryFormSubmit"] p {
+          color: var(--rg-text) !important;
+        }
         [data-testid^="stBaseButton-secondary"]:hover,
         [data-testid="stBaseButton-secondaryFormSubmit"]:hover {
-          background: rgba(59, 130, 246, .20) !important;
+          background: rgba(59, 130, 246, .16) !important;
           border-color: var(--rg-accent) !important;
         }
         [data-testid="stPopover"] > div { background: var(--rg-surface) !important; color: var(--rg-text) !important; }
+        [data-testid="stStatusWidget"],
+        [data-testid="stStatusWidget"] p,
+        [data-testid="stStatusWidget"] span {
+          background: var(--rg-surface) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
         """
     else:
         vars_css = """
@@ -694,11 +727,128 @@ def build_css(dark: bool) -> str:
           --rg-why-bg: linear-gradient(90deg, rgba(47,91,234,.08), rgba(14,165,198,.07));
           --rg-why-bd: rgba(47, 91, 234, 0.24);
           --rg-why-fg: #1e3a8a;
+          --rg-alert-bg: #eef4ff;
+          --rg-alert-bd: #bfdbfe;
           --rg-hero-bg: radial-gradient(circle at 88% 10%, rgba(255,255,255,.24), transparent 42%),
                         linear-gradient(120deg, #1e3a8a 0%, #2f5bea 52%, #0ea5c6 100%);
         }
         """
-        dark_overrides = ""
+        dark_overrides = """
+        .stApp, .stApp p, .stApp span, .stApp label, .stApp li,
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5,
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] li,
+        [data-testid="stMarkdownContainer"] span {
+          color: var(--rg-text);
+        }
+        [data-testid="stRadio"] label,
+        [data-testid="stRadio"] label p,
+        [data-testid="stRadio"] div[role="radiogroup"] label,
+        [data-testid="stRadio"] div[role="radiogroup"] p,
+        [data-baseweb="radio"] div,
+        [data-baseweb="radio"] p,
+        [data-testid="stCheckbox"] label,
+        [data-testid="stCheckbox"] label p,
+        [data-testid="stWidgetLabel"],
+        [data-testid="stWidgetLabel"] p,
+        [data-testid="stWidgetLabel"] span {
+          color: var(--rg-text) !important;
+        }
+        [data-testid="stDialog"] [role="dialog"],
+        [data-testid="stModal"] [role="dialog"] {
+          background: var(--rg-surface) !important;
+          color: var(--rg-text) !important;
+          border: 1px solid var(--rg-border) !important;
+        }
+        [data-testid="stDialog"] label, [data-testid="stDialog"] p,
+        [data-testid="stDialog"] h1, [data-testid="stDialog"] h2,
+        [data-testid="stDialog"] h3, [data-testid="stDialog"] span {
+          color: var(--rg-text) !important;
+        }
+        input, textarea,
+        [data-baseweb="input"] > div,
+        [data-baseweb="base-input"] > div,
+        [data-baseweb="select"] > div,
+        [data-baseweb="select"] span {
+          background-color: var(--rg-surface-2) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
+        input::placeholder, textarea::placeholder { color: var(--rg-muted) !important; opacity: 1 !important; }
+        [data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"], [role="option"] {
+          background-color: var(--rg-surface-2) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
+        [role="option"]:hover, [aria-selected="true"] {
+          background-color: rgba(59, 130, 246, .20) !important;
+        }
+        [data-testid="stVerticalBlockBorderWrapper"] {
+          border-color: var(--rg-border) !important;
+          background: var(--rg-surface) !important;
+        }
+        [data-testid="stExpander"],
+        [data-testid="stExpander"] details {
+          background: var(--rg-surface) !important;
+          border-color: var(--rg-border) !important;
+        }
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] summary span,
+        [data-testid="stExpander"] summary svg {
+          color: var(--rg-text) !important;
+          fill: var(--rg-text) !important;
+        }
+        [data-testid="stAlert"] {
+          background-color: var(--rg-alert-bg) !important;
+          color: var(--rg-text) !important;
+          border: 1px solid var(--rg-alert-bd) !important;
+        }
+        [data-testid="stAlert"] p,
+        [data-testid="stAlert"] span,
+        [data-testid="stAlert"] strong,
+        [data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+        [data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
+          color: var(--rg-text) !important;
+          background: transparent !important;
+        }
+        [data-testid="stCaptionContainer"], .stCaption,
+        [data-testid="stCaptionContainer"] p,
+        [data-testid="stCaptionContainer"] span {
+          color: var(--rg-muted) !important;
+        }
+        [data-testid="stDivider"], hr { border-color: var(--rg-border) !important; }
+        button[data-baseweb="tab"], button[data-baseweb="tab"] p { color: var(--rg-muted) !important; }
+        button[data-baseweb="tab"][aria-selected="true"],
+        button[data-baseweb="tab"][aria-selected="true"] p { color: var(--rg-accent) !important; }
+        [data-testid^="stBaseButton-secondary"],
+        [data-testid="stBaseLinkButton-secondary"],
+        [data-testid="stBaseButton-secondaryFormSubmit"] {
+          background: var(--rg-surface-2) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
+        [data-testid^="stBaseButton-secondary"] p,
+        [data-testid^="stBaseButton-secondary"] span,
+        [data-testid="stBaseLinkButton-secondary"] p,
+        [data-testid="stBaseLinkButton-secondary"] span,
+        [data-testid="stBaseButton-secondaryFormSubmit"] p {
+          color: var(--rg-text) !important;
+        }
+        [data-testid^="stBaseButton-secondary"]:hover,
+        [data-testid="stBaseButton-secondaryFormSubmit"]:hover {
+          background: rgba(59, 130, 246, .16) !important;
+          border-color: var(--rg-accent) !important;
+        }
+        [data-testid="stPopover"] > div { background: var(--rg-surface) !important; color: var(--rg-text) !important; }
+        [data-testid="stStatusWidget"],
+        [data-testid="stStatusWidget"] p,
+        [data-testid="stStatusWidget"] span {
+          background: var(--rg-surface) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
+        """
 
     return f"""
 <style>
@@ -785,10 +935,6 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
   gap: .45rem !important; margin: -.3rem 0 .5rem;
 }}
 .avatar {{ display: block; line-height: 0; border-radius: 50%; box-shadow: 0 2px 8px rgba(16,42,76,.28); }}
-.st-key-open_login button {{
-  background: linear-gradient(135deg, #2f5bea, #0ea5c6) !important; color: #fff !important; border: none !important;
-}}
-.st-key-open_login button p {{ color: #fff !important; }}
 .st-key-topbar > div {{ width: auto !important; }}
 .st-key-topbar button {{
   width: auto !important; padding: .15rem .85rem !important; border-radius: 999px !important;
@@ -796,10 +942,17 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
   border: 1.5px solid var(--rg-topbar-btn-bd) !important; color: var(--rg-topbar-btn-fg) !important;
   min-height: 2.05rem !important;
 }}
-.st-key-tb_theme button, .st-key-tb_lang button {{
+.st-key-topbar button p, .st-key-topbar button span {{ color: inherit !important; }}
+.st-key-topbar .st-key-tb_theme button, .st-key-topbar .st-key-tb_lang button {{
   padding: .15rem .6rem !important; font-size: .82rem !important;
   border-color: var(--rg-border) !important; color: var(--rg-text) !important;
 }}
+.st-key-topbar .st-key-open_login button {{
+  background: linear-gradient(135deg, #2f5bea, #0ea5c6) !important;
+  color: #fff !important; border: none !important;
+}}
+.st-key-topbar .st-key-open_login button p,
+.st-key-topbar .st-key-open_login button span {{ color: #fff !important; }}
 /* cards & AI rationale callout */
 .sub {{ opacity: .78; font-size: .85rem; word-break: break-word; color: var(--rg-text); }}
 .card {{
