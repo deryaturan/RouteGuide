@@ -56,6 +56,9 @@ MAX_SPOTS = 20
 MAX_FAVORITES = 20
 LANGS = {"en": "English", "tr": "Türkçe", "de": "Deutsch", "fr": "Français",
          "es": "Español", "it": "Italiano"}
+UI_LANGS = {"en": "English", "tr": "Türkçe"}
+THEMES = ("light", "dark")
+UNIT_KEYS = ("metric", "imperial")
 UNIT_LABELS = {"metric": "Metric (km)", "imperial": "Imperial (mi)"}
 PLACE_KEYS = ("id", "name", "address", "lat", "lng")
 STOP_KEYS = PLACE_KEYS + ("rating", "reviews", "price", "type", "uri", "rationale",
@@ -119,13 +122,335 @@ DEFAULT_PLAN_QUERIES = [
 PACE_TARGET = {"Relaxed": "2-3", "Moderate": "3-4", "Packed": "4-5"}
 BUDGETS = ["No preference", "Budget-friendly", "Mid-range", "Premium"]
 
-FARE_DISCLAIMER = (
-    "Fares are estimates returned by the Google Maps APIs. Actual fares may vary "
-    "according to real-time municipal updates or ticket types."
-)
+# --------------------------------------------------------------------------
+# UI Localization (EN / TR)
+# --------------------------------------------------------------------------
+I18N = {
+    "en": {
+        "hero_sub": "Multi-stop itineraries with timed agendas, transit fares and a drive comparison.",
+        "chip_locate": "Locate", "chip_ai": "AI recommendations", "chip_agenda": "Daily agenda",
+        "chip_compare": "Transit vs drive", "chip_world": "Worldwide", "chip_maps": "Google Maps export",
+        "step1": "Where are you starting?", "step2": "Pick your stops", "step3": "Your day & route",
+        "account_btn": "Account", "sign_in_btn": "Sign in", "app_btn": "Settings",
+        "account_dlg": "Account & Settings",
+        "tab_account": "Account", "tab_app": "App settings", "tab_favorites": "Favorites",
+        "tab_history": "History", "tab_places": "Places",
+        "synced_acc": "synced to your account", "session_only": "stored for this session only",
+        "guest_info": "You are browsing as a guest. Sign in to keep your profile, places, favorites and settings.",
+        "choose_icon": "Choose your profile icon",
+        "icons_guest_hint": "Profile icons can be personalized after you sign in.",
+        "default_start": "Default starting address", "default_none": "None",
+        "default_start_hint": "Used automatically when you sign in.",
+        "save_account_prefs": "Save account preferences",
+        "sign_out": "Sign out",
+        "ui_lang_lbl": "Interface language", "theme_lbl": "Appearance",
+        "theme_light": "Light", "theme_dark": "Dark",
+        "units_lbl": "Distance units", "unit_metric": "Metric (km)", "unit_imperial": "Imperial (mi)",
+        "map_lang_lbl": "Map data language",
+        "app_settings_hint": "Map data language applies to place names you search or add from now on.",
+        "save_app_settings": "Save app settings",
+        "settings_saved": "Settings saved.",
+        "login_title": "Welcome to RouteGuide",
+        "login_desc": "Sign in to **keep your places and favorite routes** and use them on every device.",
+        "continue_google": "Continue with Google",
+        "google_new_tab": "Google opens in a new tab. Finish signing in there and continue in that tab.",
+        "login_not_setup": "Sign-in is not set up on this deployment yet. Add the sign-in settings to the app secrets (see README: “Sign in with Google”). Open the app with ?debug=1 to see what is missing.",
+        "continue_guest": "Continue as guest",
+        "guest_forget": "Guests can use everything. Places and favorites are simply forgotten when the page is closed.",
+        "no_favs": "No favorites yet. Build a day, then press “Save as favorite”.",
+        "stops_from": "{n} stops · from {addr}", "load_plan": "Load & plan", "delete": "Delete",
+        "no_hist": "Routes you build appear here automatically.",
+        "transit_short": "Transit {dur}", "drive_short": "Drive {dur}",
+        "open_btn": "Open", "fav_btn": "Favorite", "clear_hist": "Clear history",
+        "no_spots": "No saved places yet. Set a start address, then use “Save place”.",
+        "use_as_start": "Use as start",
+        "start_point": "Starting point", "tz_prefix": " · Time zone {tz}",
+        "change_btn": "Change", "save_place_btn": "Save place", "name_lbl": "Name", "save_btn": "Save",
+        "tab_my_loc": "My location", "tab_saved": "Saved", "tab_search": "Search",
+        "gps_perm": "Your browser will ask for permission to use your location. We turn it into a street address for you, so you never need to type coordinates.",
+        "is_this_addr": "Is this your address?", "your_addr": "Your address",
+        "use_this_addr": "Use this address", "another_addr": "Another address",
+        "gps_noaddr": "We found your location but could not turn it into a street address. Please type your full street address in the Search tab.",
+        "try_loc_again": "Try location again",
+        "gps_denied": "Location access is unavailable or was denied. No problem: type your full street address in the **Search** tab, or pick a saved address.",
+        "use_my_loc": "Use my current location",
+        "no_saved_yet": "No saved places yet. Set a start point, then use “Save place”.",
+        "choose_spot": "Choose a spot", "use_this_spot": "Use this spot",
+        "search_addr_hint": "Type your full street address. Matching addresses are suggested below.",
+        "full_street_addr": "Full street address", "addr_ph": "Street and number, district, city",
+        "find_addr": "Find address", "type_addr_warn": "Please type your street address.",
+        "no_addr_found": "No address found. Add the street number, district and city and try again.",
+        "select_addr": "Select your address",
+        "not_right_one": "Not the right one? Add the street number, district and city, then search again.",
+        "set_start_first": "Set a starting point first. Stops can be added once it is confirmed.",
+        "stops_counter": "{n}/{max} stops",
+        "limit_reached": "Limit reached: a maximum of {max} stops is allowed. Remove a stop to add another.",
+        "stay_lbl": "Stay", "best_time_lbl": "Best time", "min_unit": "{m} min",
+        "up_btn": "Up", "dn_btn": "Down", "rm_btn": "Remove",
+        "up_help": "Move up", "dn_help": "Move down", "rm_help": "Remove",
+        "tab_ai_pick": "AI pick", "tab_daily_plan": "Daily plan",
+        "venue_lbl": "Venue name or full address", "venue_ph": "e.g. Kemeralti Bazaar, Konak, Izmir",
+        "search_btn": "Search", "type_venue_warn": "Please type a venue name or address.",
+        "loc_not_found": "Location not found. Try another spelling.",
+        "select_venue": "Select the intended venue", "add_itinerary": "Add to itinerary",
+        "cat_lbl": "Category", "prefs_lbl": "Preferences (optional)",
+        "prefs_ph": "e.g. quiet, vegetarian, good for photos",
+        "get_ai_rec": "Get AI recommendation", "finding_place": "Finding a popular, verified place...",
+        "no_results": "No results found. Try another category or search manually.",
+        "ai_unavail": "Recommendation unavailable right now. You can still add stops with the Search tab. ({e})",
+        "pick_of": "Pick {idx} of {total} · verified on Google Maps",
+        "why_lbl": "Why:", "add_btn": "Add", "next_pick": "Next pick",
+        "no_more_picks": "No more picks for this search. Try another category or search manually.",
+        "plan_intro": "Tell me about your day. I pick the places, then build a timed agenda and the best route between them.",
+        "interests_lbl": "Interests", "interests_ph": "e.g. history, street food, sea views",
+        "avail_hours": "Available hours", "pace_lbl": "Pace", "budget_lbl": "Budget",
+        "plan_my_day": "Plan my day", "building_plan": "Building your plan...",
+        "no_plan_res": "No results found. Try different interests or search manually.",
+        "sugg_unavail": "Suggestions unavailable right now. You can still add stops manually. ({e})",
+        "day_overview": "Day overview",
+        "sel_visit_time": "Selected visit time: ~{dur} of {h} h available (travel time not included).",
+        "add_sel_build": "Add selected and build my day",
+        "build_start_first": "Set a starting point and add stops to build your day.",
+        "need_start_warn": "Please set a starting point first.",
+        "need_stop_warn": "Add at least one stop before generating the itinerary.",
+        "date_lbl": "Date", "day_starts_at": "Day starts at",
+        "tz_local": "Times are local to the start location ({tz}).",
+        "tz_fail": "Note: time zone lookup failed (enable the Time Zone API). Current conditions will be used instead of your planned time.",
+        "opt_checkbox": "Optimize stop order (shortest transit, open venues, right time of day)",
+        "build_my_day": "Build my day", "calc_spinner": "Calculating legs and building your agenda...",
+        "sig_changed": "Your start point, stops, date or start time changed after the last calculation. The old agenda, route and export link are disabled: press **Build my day** again.",
+        "tab_agenda": "Daily agenda", "tab_route_cmp": "Route & compare",
+        "travel_by": "Travel between stops by", "mode_transit": "Public transit", "mode_drive": "Driving",
+        "day_begins": "Your day begins", "end_of_day": "End of day",
+        "runs_caption": "Your day runs {start} → {end} ({dur} including travel){tz_part}",
+        "fits_hours": "Fits within your {h} h.",
+        "over_hours": "This plan takes about {dur}, more than your {h} h. Remove a stop or shorten a stay.",
+        "unknown_legs": "Travel time is unknown for leg(s) {legs}, so those legs are counted as 0 min.",
+        "stay_changed": "Changed stay times? Press **Build my day** again to refresh transit times for the new schedule (cached legs are reused).",
+        "add_ics": "Add to calendar (.ics)",
+        "opt_route_hdr": "#### Optimized route",
+        "depart_planned": "Transit and traffic times are for your planned departure (local time at the start location).",
+        "depart_past": "The planned time is in the past, so current conditions were used.",
+        "depart_unavail": "Time zone unavailable, so current conditions were used. Enable the Time Zone API for schedule-aware planning.",
+        "start_badge": "**Start** · {name}", "stop_n": "Stop {i} · {name}",
+        "total_travel_hdr": "#### Total travel time", "faster_badge": "Faster", "unavailable": "unavailable",
+        "faster_note": "{winner} is {dur} faster for the same stop order. Driving cost is not calculated.",
+        "transit_unavail": "Total transit duration is unavailable: no transit route found for leg(s) {legs}. Replace or remove that stop.",
+        "drive_unavail": "Driving duration is unavailable right now{err}. Your transit results are kept.",
+        "est_fare_hdr": "Estimated public transit fare", "fare_unavail": "fare not available",
+        "fare_incomplete": "incomplete: fare not available for leg(s) {legs}",
+        "fare_disclaimer": "Fares are estimates returned by the Google Maps APIs. Actual fares may vary according to real-time municipal updates or ticket types.",
+        "leg_by_leg": "#### Leg by leg",
+        "open_leg_maps": "Open this leg in Google Maps (transit)",
+        "export_hdr": "#### Export", "open_gmaps": "Open in Google Maps",
+        "gmaps_note": "Google Maps does not support intermediate stops in transit mode, so the full route opens in driving mode with every stop in the optimized order. Use the per-leg links above for transit directions.",
+        "copy_link": "Copy link", "calc_in": "Calculated in {sec:.1f} s (target: under 3 s; cached legs are reused).",
+        "refresh_live": "Refresh live data", "refresh_help": "Clears cached legs so the next calculation is fresh.",
+        "save_this_plan": "##### Save this plan", "fav_name_lbl": "Favorite name", "save_as_fav": "Save as favorite",
+        "footer_note": "Guests: nothing is stored after you close or reset the app. Signed-in users: only places, favorites and settings are saved.",
+        "reset_session": "Reset session",
+        "maps_key_missing": "GOOGLE_MAPS_API_KEY is missing. Add it to Streamlit secrets (see README.md) and reload.",
+        "gemini_missing": "Note: GEMINI_API_KEY is not set: AI recommendations are unavailable, manual search and routing still work.",
+        "retry_sync": "Retry loading my data",
+        "msg_set_start_before": "Set a starting point before adding stops.",
+        "msg_limit_stops": "Limit reached: a maximum of {max} stops is allowed. Remove a stop to add another.",
+        "msg_already_stop": "“{name}” is already in your itinerary.",
+        "msg_added_stop": "Added “{name}”.",
+        "msg_removed_stop": "Removed “{name}”.",
+        "msg_sel_one_venue": "Select at least one venue to add.",
+        "msg_blocked_venues": "Added {added} of {total} selected venues. The limit is {max} stops (or a venue was already in your list).",
+        "msg_built_venues": "Added {added} venue(s). Your day is being built below.",
+        "msg_no_problem_search": "No problem. Type your full street address in the Search tab.",
+        "msg_type_place_name": "Please type a name for this place.",
+        "msg_spot_limit": "You can save up to {max} places. Delete one first.",
+        "msg_saved_where": "Saved “{name}” {where}.",
+        "where_account": "to your account", "where_session": "for this session only",
+        "msg_type_fav": "Please type a name for this favorite.",
+        "msg_fav_limit": "You can keep up to {max} favorites. Delete one first.",
+        "msg_loaded": "Loaded “{name}”.",
+        "msg_hist_to_fav": "“{name}” was added to your favorites.",
+    },
+    "tr": {
+        "hero_sub": "Zamanlanmış günlük program, toplu taşıma ücretleri ve araç sürüş karşılaştırmasıyla çok duraklı rotalar.",
+        "chip_locate": "Konum bul", "chip_ai": "Yapay zekâ önerileri", "chip_agenda": "Günlük program",
+        "chip_compare": "Toplu taşıma vs Araç", "chip_world": "Dünya genelinde", "chip_maps": "Google Haritalar aktarımı",
+        "step1": "Nereden başlıyorsunuz?", "step2": "Duraklarınızı seçin", "step3": "Gününüz ve rotanız",
+        "account_btn": "Hesap", "sign_in_btn": "Giriş yap", "app_btn": "Ayarlar",
+        "account_dlg": "Hesap ve Ayarlar",
+        "tab_account": "Hesap", "tab_app": "Uygulama ayarları", "tab_favorites": "Favoriler",
+        "tab_history": "Geçmiş", "tab_places": "Yerler",
+        "synced_acc": "hesabınızla senkronize", "session_only": "yalnızca bu oturumda saklanır",
+        "guest_info": "Misafir olarak geziniyorsunuz. Profilinizi, yerlerinizi, favorilerinizi ve ayarlarınızı kalıcı tutmak için giriş yapın.",
+        "choose_icon": "Profil ikonunuzu seçin",
+        "icons_guest_hint": "Profil ikonlarını giriş yaptıktan sonra kişiselleştirebilirsiniz.",
+        "default_start": "Varsayılan başlangıç adresi", "default_none": "Yok",
+        "default_start_hint": "Giriş yaptığınızda otomatik olarak seçilir.",
+        "save_account_prefs": "Hesap tercihlerini kaydet",
+        "sign_out": "Çıkış yap",
+        "ui_lang_lbl": "Arayüz dili", "theme_lbl": "Görünüm teması",
+        "theme_light": "Aydınlık", "theme_dark": "Karanlık",
+        "units_lbl": "Mesafe birimi", "unit_metric": "Metrik (km)", "unit_imperial": "İmperyal (mil)",
+        "map_lang_lbl": "Harita verisi dili",
+        "app_settings_hint": "Harita verisi dili bundan sonra arayacağınız veya ekleyeceğiniz yer adları için geçerlidir.",
+        "save_app_settings": "Uygulama ayarlarını kaydet",
+        "settings_saved": "Ayarlar kaydedildi.",
+        "login_title": "RouteGuide'a Hoş Geldiniz",
+        "login_desc": "**Yerlerinizi ve favori rotalarınızı saklamak** ve tüm cihazlarınızdan erişmek için giriş yapın.",
+        "continue_google": "Google ile devam et",
+        "google_new_tab": "Google yeni sekmede açılır. Girişi orada tamamlayıp o sekmeden devam edin.",
+        "login_not_setup": "Bu dağıtımda Google ile giriş henüz yapılandırılmamış. Uygulama gizli anahtarlarına giriş ayarlarını ekleyin.",
+        "continue_guest": "Misafir olarak devam et",
+        "guest_forget": "Misafirler tüm özellikleri kullanabilir. Sayfa kapatıldığında yerler ve favoriler silinir.",
+        "no_favs": "Henüz favori yok. Bir gün planlayın ve “Favori olarak kaydet”e basın.",
+        "stops_from": "{n} durak · {addr} başlangıçlı", "load_plan": "Yükle ve planla", "delete": "Sil",
+        "no_hist": "Oluşturduğunuz rotalar burada otomatik olarak görünür.",
+        "transit_short": "Toplu taşıma {dur}", "drive_short": "Araç {dur}",
+        "open_btn": "Aç", "fav_btn": "Favorile", "clear_hist": "Geçmişi temizle",
+        "no_spots": "Henüz kayıtlı yer yok. Bir başlangıç adresi seçip “Yeri kaydet”i kullanın.",
+        "use_as_start": "Başlangıç yap",
+        "start_point": "Başlangıç noktası", "tz_prefix": " · Saat dilimi {tz}",
+        "change_btn": "Değiştir", "save_place_btn": "Yeri kaydet", "name_lbl": "Ad", "save_btn": "Kaydet",
+        "tab_my_loc": "Konumum", "tab_saved": "Kayıtlılar", "tab_search": "Ara",
+        "gps_perm": "Tarayıcınız konum izni isteyecektir. Koordinat yazmanıza gerek kalmaması için bunu sokak adresine dönüştürüyoruz.",
+        "is_this_addr": "Adresiniz bu mu?", "your_addr": "Adresiniz",
+        "use_this_addr": "Bu adresi kullan", "another_addr": "Başka bir adres",
+        "gps_noaddr": "Konumunuz bulundu ancak sokak adresine dönüştürülemedi. Lütfen Ara sekmesine tam adresinizi yazın.",
+        "try_loc_again": "Konumu tekrar dene",
+        "gps_denied": "Konum erişimi kullanılamıyor veya reddedildi. Sorun değil: **Ara** sekmesine adresinizi yazın veya kayıtlı bir yer seçin.",
+        "use_my_loc": "Mevcut konumumu kullan",
+        "no_saved_yet": "Henüz kayıtlı yer yok. Bir başlangıç noktası belirleyip “Yeri kaydet”i kullanın.",
+        "choose_spot": "Bir nokta seçin", "use_this_spot": "Bu noktayı kullan",
+        "search_addr_hint": "Tam sokak adresinizi yazın. Eşleşen adresler aşağıda önerilir.",
+        "full_street_addr": "Tam sokak adresi", "addr_ph": "Cadde/sokak ve no, ilçe, şehir",
+        "find_addr": "Adresi bul", "type_addr_warn": "Lütfen sokak adresinizi yazın.",
+        "no_addr_found": "Adres bulunamadı. Kapı numarası, ilçe ve şehir ekleyip tekrar deneyin.",
+        "select_addr": "Adresinizi seçin",
+        "not_right_one": "Doğru adres değil mi? Kapı numarası, ilçe ve şehir ekleyip yeniden arayın.",
+        "set_start_first": "Önce bir başlangıç noktası belirleyin. Onaylandıktan sonra durak ekleyebilirsiniz.",
+        "stops_counter": "{n}/{max} durak",
+        "limit_reached": "Sınıra ulaşıldı: en fazla {max} durak eklenebilir. Yeni durak eklemek için birini kaldırın.",
+        "stay_lbl": "Kalış süresi", "best_time_lbl": "En uygun zaman", "min_unit": "{m} dk",
+        "up_btn": "Yukarı", "dn_btn": "Aşağı", "rm_btn": "Kaldır",
+        "up_help": "Yukarı taşı", "dn_help": "Aşağı taşı", "rm_help": "Kaldır",
+        "tab_ai_pick": "YZ önerisi", "tab_daily_plan": "Günlük plan",
+        "venue_lbl": "Mekân adı veya tam adres", "venue_ph": "örn. Kemeraltı Çarşısı, Konak, İzmir",
+        "search_btn": "Ara", "type_venue_warn": "Lütfen bir mekân adı veya adres yazın.",
+        "loc_not_found": "Konum bulunamadı. Farklı bir yazım deneyin.",
+        "select_venue": "İlgili mekânı seçin", "add_itinerary": "Rotaya ekle",
+        "cat_lbl": "Kategori", "prefs_lbl": "Tercihler (isteğe bağlı)",
+        "prefs_ph": "örn. sakin, vejetaryen, fotoğraf için ideal",
+        "get_ai_rec": "YZ önerisi al", "finding_place": "Popüler ve doğrulanmış bir mekân aranıyor...",
+        "no_results": "Sonuç bulunamadı. Başka bir kategori deneyin veya elle arayın.",
+        "ai_unavail": "Öneri şu anda kullanılamıyor. Ara sekmesinden durak eklemeye devam edebilirsiniz. ({e})",
+        "pick_of": "Öneri {idx} / {total} · Google Haritalar'da doğrulandı",
+        "why_lbl": "Neden:", "add_btn": "Ekle", "next_pick": "Sonraki öneri",
+        "no_more_picks": "Bu arama için başka öneri kalmadı. Başka bir kategori deneyin veya elle arayın.",
+        "plan_intro": "Gününüzden bahsedin. Mekânları seçip aralarındaki en iyi rotayı ve saatli programı oluşturayım.",
+        "interests_lbl": "İlgi alanları", "interests_ph": "örn. tarih, sokak lezzetleri, deniz manzarası",
+        "avail_hours": "Uygun saat", "pace_lbl": "Tempo", "budget_lbl": "Bütçe",
+        "plan_my_day": "Günümü planla", "building_plan": "Planınız hazırlanıyor...",
+        "no_plan_res": "Sonuç bulunamadı. Farklı ilgi alanları deneyin veya elle arayın.",
+        "sugg_unavail": "Öneriler şu anda kullanılamıyor. Durakları elle ekleyebilirsiniz. ({e})",
+        "day_overview": "Gün özeti",
+        "sel_visit_time": "Seçilen ziyaret süresi: mevcut {h} saatin yaklaşık {dur} kadarı (ulaşım süresi hariç).",
+        "add_sel_build": "Seçilenleri ekle ve günümü oluştur",
+        "build_start_first": "Gününüzü oluşturmak için bir başlangıç noktası belirleyin ve duraklar ekleyin.",
+        "need_start_warn": "Lütfen önce bir başlangıç noktası belirleyin.",
+        "need_stop_warn": "Rotayı oluşturmadan önce en az bir durak ekleyin.",
+        "date_lbl": "Tarih", "day_starts_at": "Başlangıç saati",
+        "tz_local": "Saatler başlangıç konumunun yerel saatine göredir ({tz}).",
+        "tz_fail": "Not: saat dilimi sorgulanamadı (Time Zone API'yi etkinleştirin). Planlanan saat yerine mevcut koşullar kullanılacak.",
+        "opt_checkbox": "Durak sırasını optimize et (en kısa toplu taşıma, açık mekânlar, uygun saat)",
+        "build_my_day": "Günümü oluştur", "calc_spinner": "Rotalar hesaplanıyor ve programınız hazırlanıyor...",
+        "sig_changed": "Son hesaplamadan sonra başlangıç noktası, duraklar, tarih veya saat değişti. Eski program, rota ve aktarım bağlantısı devre dışı: tekrar **Günümü oluştur**'a basın.",
+        "tab_agenda": "Günlük program", "tab_route_cmp": "Rota ve karşılaştır",
+        "travel_by": "Duraklar arası ulaşım", "mode_transit": "Toplu taşıma", "mode_drive": "Araç",
+        "day_begins": "Gününüz başlıyor", "end_of_day": "Günün sonu",
+        "runs_caption": "Programınız {start} → {end} arası ({dur}, ulaşım dahil){tz_part}",
+        "fits_hours": "Belirlediğiniz {h} saat içine sığıyor.",
+        "over_hours": "Bu plan yaklaşık {dur} sürüyor; belirlediğiniz {h} saatten uzun. Bir durağı çıkarın veya kalış süresini kısaltın.",
+        "unknown_legs": "{legs}. etap(lar) için ulaşım süresi bilinmiyor; bu etaplar 0 dk olarak sayıldı.",
+        "stay_changed": "Kalış sürelerini değiştirdiniz mi? Yeni program için **Günümü oluştur**'a tekrar basın (önbellekteki etaplar yeniden kullanılır).",
+        "add_ics": "Takvime ekle (.ics)",
+        "opt_route_hdr": "#### Optimize edilmiş rota",
+        "depart_planned": "Toplu taşıma ve trafik süreleri planlanan kalkış saatinize göredir (başlangıç konumunun yerel saati).",
+        "depart_past": "Planlanan saat geçmişte kaldığı için mevcut koşullar kullanıldı.",
+        "depart_unavail": "Saat dilimi alınamadığı için mevcut koşullar kullanıldı. Saatli planlama için Time Zone API'yi etkinleştirin.",
+        "start_badge": "**Başlangıç** · {name}", "stop_n": "Durak {i} · {name}",
+        "total_travel_hdr": "#### Toplam ulaşım süresi", "faster_badge": "Daha hızlı", "unavailable": "kullanılamıyor",
+        "faster_note": "Aynı durak sırası için {winner} {dur} daha hızlı. Araç yakıt maliyeti hesaplanmaz.",
+        "transit_unavail": "Toplam toplu taşıma süresi hesaplanamıyor: {legs}. etap(lar) için toplu taşıma rotası bulunamadı. İlgili durağı değiştirin veya kaldırın.",
+        "drive_unavail": "Araç sürüş süresi şu anda kullanılamıyor{err}. Toplu taşıma sonuçlarınız korundu.",
+        "est_fare_hdr": "Tahmini toplu taşıma ücreti", "fare_unavail": "ücret bilgisi yok",
+        "fare_incomplete": "eksik: {legs}. etap(lar) için ücret bilgisi bulunamadı",
+        "fare_disclaimer": "Ücretler Google Haritalar API'leri tarafından döndürülen tahminlerdir. Gerçek ücretler güncel belediye tarifelerine veya bilet türüne göre değişebilir.",
+        "leg_by_leg": "#### Etap etap detaylar",
+        "open_leg_maps": "Bu etabı Google Haritalar'da aç (toplu taşıma)",
+        "export_hdr": "#### Dışa aktar", "open_gmaps": "Google Haritalar'da aç",
+        "gmaps_note": "Google Haritalar toplu taşıma modunda ara durakları desteklemediği için tam rota, optimize edilmiş sırayla sürüş modunda açılır. Toplu taşıma yol tarifi için yukarıdaki etap bağlantılarını kullanın.",
+        "copy_link": "Bağlantıyı kopyala", "calc_in": "{sec:.1f} sn içinde hesaplandı (hedef: 3 sn altı; önbellekteki etaplar yeniden kullanılır).",
+        "refresh_live": "Canlı verileri yenile", "refresh_help": "Önbellekteki etapları temizler, sonraki hesaplama güncel verilerle yapılır.",
+        "save_this_plan": "##### Bu planı kaydet", "fav_name_lbl": "Favori adı", "save_as_fav": "Favori olarak kaydet",
+        "footer_note": "Misafirler: uygulama kapatıldığında veya sıfırlandığında hiçbir veri saklanmaz. Giriş yapanlar: yalnızca yerler, favoriler ve ayarlar kaydedilir.",
+        "reset_session": "Oturumu sıfırla",
+        "maps_key_missing": "GOOGLE_MAPS_API_KEY eksik. Streamlit secrets içine ekleyin ve sayfayı yenileyin.",
+        "gemini_missing": "Not: GEMINI_API_KEY ayarlı değil: YZ önerileri kullanılamaz, elle arama ve rota planlama çalışmaya devam eder.",
+        "retry_sync": "Verilerimi tekrar yüklemeyi dene",
+        "msg_set_start_before": "Durak eklemeden önce bir başlangıç noktası belirleyin.",
+        "msg_limit_stops": "Sınıra ulaşıldı: en fazla {max} durak eklenebilir. Yeni durak eklemek için birini kaldırın.",
+        "msg_already_stop": "“{name}” zaten rotanızda mevcut.",
+        "msg_added_stop": "“{name}” eklendi.",
+        "msg_removed_stop": "“{name}” kaldırıldı.",
+        "msg_sel_one_venue": "Eklemek için en az bir mekân seçin.",
+        "msg_blocked_venues": "Seçilen {total} mekândan {added} tanesi eklendi. Sınır {max} duraktır (veya mekân zaten listenizdeydi).",
+        "msg_built_venues": "{added} mekân eklendi. Gününüz aşağıda oluşturuluyor.",
+        "msg_no_problem_search": "Sorun değil. Ara sekmesine tam sokak adresinizi yazın.",
+        "msg_type_place_name": "Lütfen bu yer için bir ad yazın.",
+        "msg_spot_limit": "En fazla {max} yer kaydedebilirsiniz. Önce birini silin.",
+        "msg_saved_where": "“{name}” {where} kaydedildi.",
+        "where_account": "hesabınıza", "where_session": "yalnızca bu oturum için",
+        "msg_type_fav": "Lütfen bu favori için bir ad yazın.",
+        "msg_fav_limit": "En fazla {max} favori saklayabilirsiniz. Önce birini silin.",
+        "msg_loaded": "“{name}” yüklendi.",
+        "msg_hist_to_fav": "“{name}” favorilerinize eklendi.",
+    },
+}
+
+CAT_LABELS = {
+    "en": {k: k for k in CATEGORIES},
+    "tr": {
+        "Café": "Kafe", "Restaurant": "Restoran", "Museum": "Müze",
+        "Park & nature": "Park ve doğa", "Historical site": "Tarihi mekân",
+        "Shopping": "Alışveriş", "Dessert": "Tatlı", "Viewpoint": "Seyir noktası", "Bar": "Bar",
+    },
+}
+SLOT_LABELS = {
+    "en": SLOTS,
+    "tr": {"any": "Her zaman", "morning": "Sabah", "midday": "Öğle",
+           "afternoon": "Öğleden sonra", "evening": "Akşam"},
+}
+PACE_LABELS = {
+    "en": {k: k for k in PACE_TARGET},
+    "tr": {"Relaxed": "Sakin", "Moderate": "Dengeli", "Packed": "Yoğun"},
+}
+BUDGET_LABELS = {
+    "en": {b: b for b in BUDGETS},
+    "tr": {"No preference": "Fark etmez", "Budget-friendly": "Ekonomik",
+           "Mid-range": "Orta düzey", "Premium": "Üst segment"},
+}
+AVATAR_LABELS = {
+    "en": AVATARS,
+    "tr": {
+        "compass": "Pusula", "pin": "Konum", "map": "Harita", "bus": "Otobüs", "train": "Tren",
+        "plane": "Uçak", "bike": "Bisiklet", "mountain": "Dağ", "sun": "Güneş", "moon": "Ay",
+        "camera": "Kamera", "coffee": "Kahve", "leaf": "Yaprak", "star": "Yıldız",
+        "heart": "Kalp", "globe": "Dünya",
+    },
+}
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("routeguide")
+
 
 def _make_icon():
     try:
@@ -202,110 +527,267 @@ CUSTOM_AUTH = (AUTH_MODE == "custom" and APP_URL.startswith(("https://", "http:/
                and bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET and len(COOKIE_SECRET) >= 16))
 AUTH_ENABLED = CUSTOM_AUTH or (AUTH_MODE != "custom" and hasattr(st, "login") and bool(_AUTH_CFG))
 
+
 # --------------------------------------------------------------------------
-# Styling (mobile first, works down to 375px, no horizontal scrolling)
+# Styling & Watermark Background (Light / Dark mode, full-page tiled pattern)
 # --------------------------------------------------------------------------
-CSS = """
+def build_css(dark: bool) -> str:
+    if dark:
+        vars_css = """
+        :root {
+          --rg-bg: #0b1120;
+          --rg-surface: #131c31;
+          --rg-surface-2: #1b263f;
+          --rg-text: #e2e8f0;
+          --rg-muted: #94a3b8;
+          --rg-border: #2a3958;
+          --rg-accent: #60a5fa;
+          --rg-accent-2: #22d3ee;
+          --rg-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+          --rg-pip-off: #26344f;
+          --rg-topbar-btn-bg: #162038;
+          --rg-topbar-btn-fg: #93c5fd;
+          --rg-topbar-btn-bd: #3b82f6;
+          --rg-hero-bg: radial-gradient(circle at 88% 10%, rgba(56,189,248,.22), transparent 45%),
+                        linear-gradient(120deg, #0f172a 0%, #1e3a8a 55%, #0e7490 100%);
+        }
+        """
+        dark_overrides = """
+        [data-testid="stDialog"] [role="dialog"],
+        [data-testid="stModal"] [role="dialog"] {
+          background: var(--rg-surface) !important;
+          color: var(--rg-text) !important;
+          border: 1px solid var(--rg-border) !important;
+        }
+        [data-testid="stDialog"] label, [data-testid="stDialog"] p,
+        [data-testid="stDialog"] h1, [data-testid="stDialog"] h2,
+        [data-testid="stDialog"] h3, [data-testid="stDialog"] span {
+          color: var(--rg-text);
+        }
+        input, textarea,
+        [data-baseweb="input"] > div,
+        [data-baseweb="base-input"] > div,
+        [data-baseweb="select"] > div {
+          background-color: var(--rg-surface-2) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
+        input::placeholder, textarea::placeholder { color: var(--rg-muted) !important; opacity: 1 !important; }
+        [data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"] {
+          background-color: var(--rg-surface-2) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
+        [role="option"]:hover, [aria-selected="true"] {
+          background-color: rgba(59, 130, 246, .22) !important;
+        }
+        [data-testid="stVerticalBlockBorderWrapper"] {
+          border-color: var(--rg-border) !important;
+          background: rgba(19, 28, 49, .55) !important;
+        }
+        [data-testid="stExpander"] {
+          background: var(--rg-surface) !important;
+          border-color: var(--rg-border) !important;
+        }
+        [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {
+          color: var(--rg-text) !important;
+        }
+        [data-testid="stCaptionContainer"], .stCaption { color: var(--rg-muted) !important; }
+        [data-testid="stDivider"], hr { border-color: var(--rg-border) !important; }
+        button[data-baseweb="tab"] { color: var(--rg-muted) !important; }
+        button[data-baseweb="tab"][aria-selected="true"] { color: var(--rg-accent) !important; }
+        [data-testid^="stBaseButton-secondary"],
+        [data-testid="stBaseLinkButton-secondary"],
+        [data-testid="stBaseButton-secondaryFormSubmit"] {
+          background: var(--rg-surface-2) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
+        [data-testid^="stBaseButton-secondary"]:hover,
+        [data-testid="stBaseButton-secondaryFormSubmit"]:hover {
+          background: rgba(59, 130, 246, .18) !important;
+          border-color: var(--rg-accent) !important;
+        }
+        [data-testid="stPopover"] > div { background: var(--rg-surface) !important; color: var(--rg-text) !important; }
+        """
+    else:
+        vars_css = """
+        :root {
+          --rg-bg: #ffffff;
+          --rg-surface: #ffffff;
+          --rg-surface-2: #f8fafc;
+          --rg-text: #15233b;
+          --rg-muted: #52627a;
+          --rg-border: #e1e8f5;
+          --rg-accent: #2f5bea;
+          --rg-accent-2: #0ea5c6;
+          --rg-shadow: 0 1px 3px rgba(16, 42, 76, .06);
+          --rg-pip-off: #e3e9f4;
+          --rg-topbar-btn-bg: #ffffff;
+          --rg-topbar-btn-fg: #2f5bea;
+          --rg-topbar-btn-bd: #2f5bea;
+          --rg-hero-bg: radial-gradient(circle at 88% 10%, rgba(255,255,255,.24), transparent 42%),
+                        linear-gradient(120deg, #1e3a8a 0%, #2f5bea 52%, #0ea5c6 100%);
+        }
+        """
+        dark_overrides = ""
+
+    return f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-.stApp{color:#15233b}
-.stApp,.stApp p,.stApp label,.stApp button,.stApp input,.stApp textarea,.stApp li,
-.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
-.block-container{padding:4.2rem .9rem 4rem!important;max-width:760px}
+{vars_css}
+.stApp {{ color: var(--rg-text); }}
+.stApp, .stApp p, .stApp label, .stApp button, .stApp input, .stApp textarea, .stApp li,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5 {{
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}}
+.block-container {{ padding: 4.2rem .9rem 4rem !important; max-width: 760px; }}
 /* hero */
-.hero{position:relative;overflow:hidden;border-radius:16px;padding:1.2rem 1.3rem 1rem;color:#fff;margin-bottom:1.1rem;
-  background:radial-gradient(circle at 88% 10%,rgba(255,255,255,.24),transparent 42%),
-             linear-gradient(120deg,#1e3a8a 0%,#2f5bea 52%,#0ea5c6 100%);
-  box-shadow:0 10px 26px rgba(47,91,234,.22)}
-.hero .brand{display:flex;align-items:center;gap:.8rem;margin-bottom:.75rem}
-.hero .brand img{flex:none;width:46px;height:46px}
-.hero .t{font-size:1.8rem;font-weight:500;letter-spacing:-.6px;line-height:1.1}
-.hero .t b{font-weight:800}
-.hero .s{opacity:.93;font-size:.92rem;margin-top:.2rem}
-.hero .chips span{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);
-  border-radius:999px;padding:.1rem .65rem;margin:0 .35rem .35rem 0;font-size:.74rem;font-weight:600}
+.hero {{
+  position: relative; overflow: hidden; border-radius: 16px; padding: 1.2rem 1.3rem 1rem;
+  color: #fff; margin-bottom: 1.1rem; background: var(--rg-hero-bg);
+  box-shadow: 0 10px 26px rgba(47, 91, 234, .22);
+}}
+.hero .brand {{ display: flex; align-items: center; gap: .8rem; margin-bottom: .75rem; }}
+.hero .brand img {{ flex: none; width: 46px; height: 46px; }}
+.hero .t {{ font-size: 1.8rem; font-weight: 500; letter-spacing: -.6px; line-height: 1.1; }}
+.hero .t b {{ font-weight: 800; }}
+.hero .s {{ opacity: .93; font-size: .92rem; margin-top: .2rem; }}
+.hero .chips span {{
+  display: inline-block; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.38);
+  border-radius: 999px; padding: .1rem .65rem; margin: 0 .35rem .35rem 0; font-size: .74rem; font-weight: 600;
+}}
 /* step headers */
-.step{display:flex;align-items:center;gap:.65rem;margin:.7rem 0 .75rem;font-size:1.12rem;font-weight:700;color:#15233b}
-.step .n{flex:none;width:1.9rem;height:1.9rem;border-radius:9px;display:grid;place-items:center;
-  color:#fff;font-weight:700;font-size:.92rem;box-shadow:0 3px 8px rgba(47,91,234,.25)}
+.step {{
+  display: flex; align-items: center; gap: .65rem; margin: .7rem 0 .75rem;
+  font-size: 1.12rem; font-weight: 700; color: var(--rg-text);
+}}
+.step .n {{
+  flex: none; width: 1.9rem; height: 1.9rem; border-radius: 9px; display: grid; place-items: center;
+  color: #fff; font-weight: 700; font-size: .92rem; box-shadow: 0 3px 8px rgba(47,91,234,.25);
+}}
 /* keep small button rows side by side on phones */
-div[data-testid="stHorizontalBlock"]{flex-wrap:nowrap!important;gap:.4rem!important}
-div[data-testid="stColumn"],div[data-testid="column"]{min-width:0!important;flex:1 1 0!important;width:auto!important}
-.stButton>button,.stLinkButton>a,.stDownloadButton>button{width:100%}
-[data-testid^="stBaseButton-secondary"],[data-testid="stBaseLinkButton-secondary"]{
-  border-radius:10px!important;font-weight:600!important;border-color:rgba(47,91,234,.35)!important}
-[data-testid^="stBaseButton-secondary"]:hover{background:rgba(47,91,234,.06)!important;border-color:#2f5bea!important}
-button[kind="primary"],[data-testid="stBaseButton-primary"],[data-testid="stBaseLinkButton-primary"]{
-  background:linear-gradient(135deg,#2f5bea 0%,#0ea5c6 100%)!important;border:none!important;color:#fff!important;
-  font-weight:600!important;border-radius:10px!important;box-shadow:0 4px 12px rgba(47,91,234,.28)}
-button[kind="primary"]:hover,[data-testid="stBaseButton-primary"]:hover,[data-testid="stBaseLinkButton-primary"]:hover{
-  filter:brightness(1.07)}
-[data-testid="stBaseButton-secondaryFormSubmit"]{border:1.5px solid #2f5bea!important;color:#2f5bea!important;
-  background:#fff!important;font-weight:600!important;border-radius:10px!important}
-div[data-baseweb="tab-highlight"]{background:linear-gradient(90deg,#2f5bea,#0ea5c6)!important;height:3px!important}
-button[data-baseweb="tab"]{font-weight:600}
-/* account chip (top right) */
-.st-key-topbar{flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;
-  gap:.55rem!important;margin:-.3rem 0 .5rem}
-.avatar{display:block;line-height:0;border-radius:50%;box-shadow:0 2px 8px rgba(16,42,76,.28)}
-.st-key-open_login button{background:linear-gradient(135deg,#2f5bea,#0ea5c6)!important;color:#fff!important;border:none!important}
-.avt{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.45rem .2rem;border-radius:12px;
-  border:1px solid #e1e8f5;background:#fff;margin-bottom:.3rem}
-.avt span{font-size:.68rem;font-weight:600;opacity:.8}
-.avt.on{border-color:#2f5bea;background:#f3f7fd;box-shadow:0 0 0 3px rgba(47,91,234,.2)}
-.avt.on span{opacity:1;color:#2f5bea}
-.st-key-topbar>div{width:auto!important}
-.st-key-topbar button{width:auto!important;padding:.15rem .95rem!important;border-radius:999px!important;
-  font-weight:600!important;background:#fff!important;border:1.5px solid #2f5bea!important;color:#2f5bea!important}
+div[data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: .4rem !important; }}
+div[data-testid="stColumn"], div[data-testid="column"] {{ min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }}
+.stButton>button, .stLinkButton>a, .stDownloadButton>button {{ width: 100%; }}
+[data-testid^="stBaseButton-secondary"], [data-testid="stBaseLinkButton-secondary"] {{
+  border-radius: 10px !important; font-weight: 600 !important; border-color: rgba(47,91,234,.35) !important;
+}}
+[data-testid^="stBaseButton-secondary"]:hover {{
+  background: rgba(47,91,234,.08) !important; border-color: var(--rg-accent) !important;
+}}
+button[kind="primary"], [data-testid="stBaseButton-primary"], [data-testid="stBaseLinkButton-primary"] {{
+  background: linear-gradient(135deg, #2f5bea 0%, #0ea5c6 100%) !important; border: none !important;
+  color: #fff !important; font-weight: 600 !important; border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(47,91,234,.28);
+}}
+button[kind="primary"]:hover, [data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseLinkButton-primary"]:hover {{
+  filter: brightness(1.07);
+}}
+[data-testid="stBaseButton-secondaryFormSubmit"] {{
+  border: 1.5px solid var(--rg-accent) !important; color: var(--rg-accent) !important;
+  background: var(--rg-surface) !important; font-weight: 600 !important; border-radius: 10px !important;
+}}
+div[data-baseweb="tab-highlight"] {{ background: linear-gradient(90deg, #2f5bea, #0ea5c6) !important; height: 3px !important; }}
+button[data-baseweb="tab"] {{ font-weight: 600; }}
+/* account & quick toggles bar (top right) */
+.st-key-topbar {{
+  flex-direction: row !important; justify-content: flex-end !important; align-items: center !important;
+  gap: .45rem !important; margin: -.3rem 0 .5rem;
+}}
+.avatar {{ display: block; line-height: 0; border-radius: 50%; box-shadow: 0 2px 8px rgba(16,42,76,.28); }}
+.st-key-open_login button {{
+  background: linear-gradient(135deg, #2f5bea, #0ea5c6) !important; color: #fff !important; border: none !important;
+}}
+.st-key-topbar > div {{ width: auto !important; }}
+.st-key-topbar button {{
+  width: auto !important; padding: .15rem .85rem !important; border-radius: 999px !important;
+  font-weight: 600 !important; background: var(--rg-topbar-btn-bg) !important;
+  border: 1.5px solid var(--rg-topbar-btn-bd) !important; color: var(--rg-topbar-btn-fg) !important;
+  min-height: 2.05rem !important;
+}}
+.st-key-tb_theme button, .st-key-tb_lang button {{
+  padding: .15rem .6rem !important; font-size: .82rem !important;
+  border-color: var(--rg-border) !important; color: var(--rg-text) !important;
+}}
 /* cards */
-.sub{opacity:.72;font-size:.85rem;word-break:break-word}
-.card{display:flex;gap:.7rem;align-items:flex-start;border:1px solid #e1e8f5;
-  border-left:4px solid var(--c);border-radius:12px;padding:.6rem .8rem;margin-bottom:.45rem;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 11%,#fff) 0%,#fff 72%);
-  box-shadow:0 1px 3px rgba(16,42,76,.06)}
-.card .bd{flex:none;min-width:1.7rem;height:1.7rem;border-radius:8px;background:var(--c);color:#fff;
-  display:grid;place-items:center;font-weight:700;font-size:.78rem}
-.card .tx{min-width:0;flex:1}
-.startcard{border-radius:12px;padding:.7rem 1rem;margin-bottom:.5rem;border:1px solid #cfeaf1;
-  border-left:4px solid #0ea5c6;background:linear-gradient(90deg,rgba(14,165,198,.13),rgba(47,91,234,.04) 80%)}
-.startcard .lbl{font-size:.7rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.6}
-.pips{display:flex;gap:.35rem;align-items:center;margin:.2rem 0 .7rem}
-.pip{width:100%;max-width:56px;height:7px;border-radius:4px;background:#e3e9f4}
-.pip.on{background:var(--c)}
-.pips .cnt{margin-left:.4rem;font-weight:600;font-size:.85rem;white-space:nowrap}
-.daycard{border-radius:12px;padding:.7rem 1rem;margin:.2rem 0 .8rem;border:1px solid #d3def8;
-  border-left:4px solid #2f5bea;background:linear-gradient(90deg,rgba(47,91,234,.10),rgba(14,165,198,.04) 80%);font-size:.93rem}
+.sub {{ opacity: .76; font-size: .85rem; word-break: break-word; color: var(--rg-text); }}
+.card {{
+  display: flex; gap: .7rem; align-items: flex-start; border: 1px solid var(--rg-border);
+  border-left: 4px solid var(--c); border-radius: 12px; padding: .6rem .8rem; margin-bottom: .45rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 13%, var(--rg-surface)) 0%, var(--rg-surface) 72%);
+  box-shadow: var(--rg-shadow); color: var(--rg-text);
+}}
+.card .bd {{
+  flex: none; min-width: 1.7rem; height: 1.7rem; border-radius: 8px; background: var(--c); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: .78rem;
+}}
+.card .tx {{ min-width: 0; flex: 1; }}
+.startcard {{
+  border-radius: 12px; padding: .7rem 1rem; margin-bottom: .5rem; border: 1px solid var(--rg-border);
+  border-left: 4px solid #0ea5c6; color: var(--rg-text);
+  background: linear-gradient(90deg, rgba(14,165,198,.15), rgba(47,91,234,.05) 80%);
+}}
+.startcard .lbl {{ font-size: .7rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .68; }}
+.pips {{ display: flex; gap: .35rem; align-items: center; margin: .2rem 0 .7rem; }}
+.pip {{ width: 100%; max-width: 56px; height: 7px; border-radius: 4px; background: var(--rg-pip-off); }}
+.pip.on {{ background: var(--c); }}
+.pips .cnt {{ margin-left: .4rem; font-weight: 600; font-size: .85rem; white-space: nowrap; color: var(--rg-text); }}
+.daycard {{
+  border-radius: 12px; padding: .7rem 1rem; margin: .2rem 0 .8rem; border: 1px solid var(--rg-border);
+  border-left: 4px solid #2f5bea; color: var(--rg-text);
+  background: linear-gradient(90deg, rgba(47,91,234,.13), rgba(14,165,198,.05) 80%); font-size: .93rem;
+}}
 /* comparison + fare */
-.cmp{display:flex;gap:.6rem;flex-wrap:wrap;margin:.4rem 0 .8rem}
-.cmp .box{flex:1 1 140px;border:1px solid #e1e8f5;border-radius:12px;padding:.7rem .8rem;background:#fff;
-  box-shadow:0 1px 3px rgba(16,42,76,.06)}
-.cmp .box.win{border:2px solid #0ea5c6;background:linear-gradient(135deg,rgba(14,165,198,.12),rgba(47,91,234,.05))}
-.cmp .lbl{font-size:.82rem;opacity:.8;font-weight:600}
-.cmp .val{font-size:1.35rem;font-weight:700;line-height:1.3}
-.cmp .badge{display:inline-block;margin-top:.2rem;font-size:.66rem;font-weight:700;letter-spacing:.3px;
-  padding:.05rem .5rem;border-radius:999px;background:linear-gradient(135deg,#2f5bea,#0ea5c6);color:#fff;text-transform:uppercase}
-.fare{border:1px solid #f1dcb4;border-left:4px solid #f59e0b;border-radius:12px;
-  padding:.6rem .8rem;margin-bottom:.6rem;background:linear-gradient(90deg,rgba(245,158,11,.12),rgba(245,158,11,.02) 80%)}
-.fare b{font-size:1.15rem}
+.cmp {{ display: flex; gap: .6rem; flex-wrap: wrap; margin: .4rem 0 .8rem; }}
+.cmp .box {{
+  flex: 1 1 140px; border: 1px solid var(--rg-border); border-radius: 12px; padding: .7rem .8rem;
+  background: var(--rg-surface); box-shadow: var(--rg-shadow); color: var(--rg-text);
+}}
+.cmp .box.win {{
+  border: 2px solid #0ea5c6;
+  background: linear-gradient(135deg, rgba(14,165,198,.16), rgba(47,91,234,.07));
+}}
+.cmp .lbl {{ font-size: .82rem; opacity: .8; font-weight: 600; }}
+.cmp .val {{ font-size: 1.35rem; font-weight: 700; line-height: 1.3; }}
+.cmp .badge {{
+  display: inline-block; margin-top: .2rem; font-size: .66rem; font-weight: 700; letter-spacing: .3px;
+  padding: .05rem .5rem; border-radius: 999px; background: linear-gradient(135deg, #2f5bea, #0ea5c6);
+  color: #fff; text-transform: uppercase;
+}}
+.fare {{
+  border: 1px solid rgba(245,158,11,.35); border-left: 4px solid #f59e0b; border-radius: 12px;
+  padding: .6rem .8rem; margin-bottom: .6rem; color: var(--rg-text);
+  background: linear-gradient(90deg, rgba(245,158,11,.14), rgba(245,158,11,.03) 80%);
+}}
+.fare b {{ font-size: 1.15rem; }}
 /* agenda timeline */
-.tl{margin:.4rem 0 1rem}
-.tl-row{display:flex;gap:.55rem}
-.tl-time{flex:none;width:3.1rem;text-align:right;font-weight:700;font-size:.9rem;
-  font-variant-numeric:tabular-nums;padding-top:.05rem}
-.tl-rail{flex:none;width:16px;display:flex;flex-direction:column;align-items:center}
-.tl-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 24%,transparent);margin-top:.2rem}
-.tl-dot.sm{width:7px;height:7px;margin-top:.35rem;box-shadow:none;opacity:.6}
-.tl-line{flex:1;width:2px;min-height:12px;background:linear-gradient(#2f5bea,#0ea5c6);opacity:.35}
-.tl-body{flex:1;min-width:0;padding-bottom:.65rem}
-.tl-card{border-radius:12px;padding:.55rem .8rem;border:1px solid #e1e8f5;
-  border-left:4px solid var(--c);box-shadow:0 1px 3px rgba(16,42,76,.06);
-  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 11%,#fff) 0%,#fff 72%)}
-.tl-card .ttl{font-weight:700}
-.tl-travel{font-size:.84rem;opacity:.85;padding:.1rem 0 .1rem .1rem}
-.tl-end{font-weight:700}
+.tl {{ margin: .4rem 0 1rem; }}
+.tl-row {{ display: flex; gap: .55rem; }}
+.tl-time {{
+  flex: none; width: 3.1rem; text-align: right; font-weight: 700; font-size: .9rem;
+  font-variant-numeric: tabular-nums; padding-top: .05rem; color: var(--rg-text);
+}}
+.tl-rail {{ flex: none; width: 16px; display: flex; flex-direction: column; align-items: center; }}
+.tl-dot {{
+  flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 24%, transparent); margin-top: .2rem;
+}}
+.tl-dot.sm {{ width: 7px; height: 7px; margin-top: .35rem; box-shadow: none; opacity: .6; }}
+.tl-line {{ flex: 1; width: 2px; min-height: 12px; background: linear-gradient(#2f5bea, #0ea5c6); opacity: .35; }}
+.tl-body {{ flex: 1; min-width: 0; padding-bottom: .65rem; }}
+.tl-card {{
+  border-radius: 12px; padding: .55rem .8rem; border: 1px solid var(--rg-border);
+  border-left: 4px solid var(--c); box-shadow: var(--rg-shadow); color: var(--rg-text);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 13%, var(--rg-surface)) 0%, var(--rg-surface) 72%);
+}}
+.tl-card .ttl {{ font-weight: 700; }}
+.tl-travel {{ font-size: .84rem; opacity: .88; padding: .1rem 0 .1rem .1rem; color: var(--rg-text); }}
+.tl-end {{ font-weight: 700; color: var(--rg-text); }}
+{dark_overrides}
 </style>
 """
+
 
 LOGO_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48">'
@@ -320,71 +802,75 @@ LOGO_SVG = (
 )
 LOGO_B64 = base64.b64encode(LOGO_SVG.encode()).decode()
 
-# Soft city-map illustration used as a page watermark: streets, river, dotted route, pins,
-# a bus, a metro badge and a compass (travel / transit themed).
-BG_SVG = (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">'
-    '<defs><radialGradient id="f" cx="0.5" cy="0.5" r="0.5"><stop offset="0.45" stop-color="#fff"/>'
-    '<stop offset="1" stop-color="#000"/></radialGradient>'
-    '<mask id="m"><rect width="800" height="800" fill="url(#f)"/></mask></defs>'
-    '<g mask="url(#m)" opacity="0.85">'
-    '<g stroke-linecap="round" stroke-linejoin="round">'
-    '<path d="M-30 540 C140 470 230 620 390 575 S650 440 830 520" stroke="#0ea5c6" stroke-width="70" opacity="0.10"/>'
-    '<g stroke="#2f5bea" opacity="0.13" stroke-width="11">'
-    '<path d="M60 -30 C120 190 70 330 190 480 S310 710 260 830"/>'
-    '<path d="M-30 215 C200 170 360 265 520 205 S720 120 830 175"/>'
-    '<path d="M650 -30 C600 160 705 305 640 435 S560 650 650 830"/>'
-    '<path d="M-30 710 C180 645 300 745 470 695 S700 645 830 705"/></g>'
-    '<g stroke="#2f5bea" opacity="0.09" stroke-width="4">'
-    '<path d="M-30 95 L830 145"/><path d="M-30 335 L830 290"/><path d="M-30 625 L830 565"/>'
-    '<path d="M170 -30 L150 830"/><path d="M425 -30 L470 830"/><path d="M545 -30 L520 830"/>'
-    '<path d="M330 -30 C360 200 300 420 340 830"/></g></g>'
-    '<g fill="#2f5bea" opacity="0.07">'
-    '<rect x="215" y="240" width="90" height="62" rx="12"/><rect x="560" y="470" width="70" height="90" rx="12"/>'
-    '<rect x="95" y="400" width="64" height="64" rx="12"/><rect x="450" y="90" width="80" height="56" rx="12"/>'
-    '<rect x="330" y="640" width="96" height="52" rx="12"/><rect x="690" y="330" width="60" height="80" rx="12"/></g>'
-    '<path d="M130 650 C220 570 300 610 385 505 S520 385 600 305 S645 205 690 155" stroke="#2f5bea" '
-    'stroke-width="8" stroke-dasharray="1 17" stroke-linecap="round" opacity="0.55"/>'
-    '<g fill="#ffffff" stroke="#2f5bea" stroke-width="6" opacity="0.50">'
-    '<circle cx="130" cy="650" r="15"/><circle cx="385" cy="505" r="13"/><circle cx="600" cy="305" r="13"/></g>'
-    '<path d="M690 100c-26 0-47 20-47 45 0 33 47 74 47 74s47-41 47-74c0-25-21-45-47-45z" fill="#2f5bea" opacity="0.30"/>'
-    '<circle cx="690" cy="145" r="15" fill="#ffffff" opacity="0.85"/>'
-    '<g transform="translate(205 150)" stroke="#2f5bea" stroke-width="6" opacity="0.30">'
-    '<rect x="0" y="0" width="96" height="62" rx="14"/><path d="M0 40H96"/>'
-    '<rect x="12" y="10" width="20" height="18" rx="4"/><rect x="38" y="10" width="20" height="18" rx="4"/>'
-    '<rect x="64" y="10" width="20" height="18" rx="4"/>'
-    '<circle cx="24" cy="66" r="9" fill="#ffffff"/><circle cx="72" cy="66" r="9" fill="#ffffff"/></g>'
-    '<g transform="translate(560 630)" opacity="0.30">'
-    '<circle r="36" stroke="#0ea5c6" stroke-width="6"/>'
-    '<path d="M-15 13V-14L0 3L15 -14V13" stroke="#0ea5c6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>'
-    '<g transform="translate(120 360)" opacity="0.28">'
-    '<circle r="46" stroke="#7c5cf0" stroke-width="5"/><path d="M0 -36L9 0L0 36L-9 0Z" fill="#7c5cf0"/>'
-    '<path d="M0 -36L9 0H-9Z" fill="#2f5bea"/></g>'
-    '</g></svg>'
-)
-BG_B64 = base64.b64encode(BG_SVG.encode()).decode()
 
-BG_CSS = (
-    "<style>"
-    "html{background:#ffffff!important}"
-    "body{background:transparent!important}"
-    ".stApp,[data-testid='stAppViewContainer'],[data-testid='stMain'],[data-testid='stHeader']{background:transparent!important}"
-    "body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;"
-    f"background-image:url(data:image/svg+xml;base64,{BG_B64}),url(data:image/svg+xml;base64,{BG_B64});"
-    "background-repeat:no-repeat;background-position:right -120px bottom -100px,left -230px top 150px;"
-    "background-size:660px 660px,520px 520px}"
-    "@media(max-width:640px){body::before{background-size:430px 430px,340px 340px;"
-    "background-position:right -170px bottom -60px,left -200px top 230px}}"
-    "</style>"
-)
+def build_bg_css(dark: bool) -> str:
+    """Seamless tiled city-map watermark spread across the entire page."""
+    primary = "#60a5fa" if dark else "#2f5bea"
+    teal = "#22d3ee" if dark else "#0ea5c6"
+    violet = "#a78bfa" if dark else "#7c5cf0"
+    center_dot = "#0b1120" if dark else "#ffffff"
+    page_bg = "#0b1120" if dark else "#ffffff"
+    tile_opacity = "0.52" if dark else "0.78"
 
-HERO = f"""
-<div class="hero"><div class="brand"><img alt="RouteGuide logo" src="data:image/svg+xml;base64,{LOGO_B64}"/>
-<div><div class="t"><b>Route</b>Guide</div>
-<div class="s">Multi-stop itineraries with timed agendas, transit fares and a drive comparison.</div></div></div>
-<div class="chips"><span>Locate</span><span>AI recommendations</span><span>Daily agenda</span>
-<span>Transit vs drive</span><span>Worldwide</span><span>Google Maps export</span></div></div>
-"""
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" viewBox="0 0 800 800" fill="none">'
+        f'<g opacity="{tile_opacity}">'
+        '<g stroke-linecap="round" stroke-linejoin="round">'
+        f'<path d="M0 540 C160 470 250 620 410 575 S660 460 800 540" stroke="{teal}" stroke-width="58" opacity="0.09"/>'
+        f'<g stroke="{primary}" opacity="0.11" stroke-width="10">'
+        '<path d="M80 0 C130 190 70 330 190 480 S240 700 80 800"/>'
+        '<path d="M0 215 C200 170 360 265 520 205 S700 140 800 215"/>'
+        '<path d="M640 0 C590 160 705 305 640 435 S590 650 640 800"/>'
+        '<path d="M0 710 C180 645 300 745 470 695 S690 650 800 710"/></g>'
+        f'<g stroke="{primary}" opacity="0.08" stroke-width="4">'
+        '<path d="M0 110 L800 110"/><path d="M0 335 L800 290"/><path d="M0 625 L800 575"/>'
+        '<path d="M170 0 L150 800"/><path d="M425 0 L470 800"/><path d="M545 0 L520 800"/></g></g>'
+        f'<g fill="{primary}" opacity="0.06">'
+        '<rect x="215" y="240" width="90" height="62" rx="12"/><rect x="560" y="470" width="70" height="90" rx="12"/>'
+        '<rect x="95" y="400" width="64" height="64" rx="12"/><rect x="450" y="90" width="80" height="56" rx="12"/>'
+        '<rect x="330" y="640" width="96" height="52" rx="12"/><rect x="690" y="330" width="60" height="80" rx="12"/></g>'
+        f'<path d="M130 650 C220 570 300 610 385 505 S520 385 600 305 S645 205 690 155" stroke="{primary}" '
+        'stroke-width="7" stroke-dasharray="1 18" stroke-linecap="round" opacity="0.38"/>'
+        f'<g fill="{center_dot}" stroke="{primary}" stroke-width="5" opacity="0.36">'
+        '<circle cx="130" cy="650" r="14"/><circle cx="385" cy="505" r="12"/><circle cx="600" cy="305" r="12"/></g>'
+        f'<path d="M690 100c-26 0-47 20-47 45 0 33 47 74 47 74s47-41 47-74c0-25-21-45-47-45z" fill="{primary}" opacity="0.24"/>'
+        f'<circle cx="690" cy="145" r="14" fill="{center_dot}" opacity="0.85"/>'
+        f'<g transform="translate(205 150)" stroke="{primary}" stroke-width="5.5" opacity="0.24">'
+        '<rect x="0" y="0" width="96" height="62" rx="14"/><path d="M0 40H96"/>'
+        '<rect x="12" y="10" width="20" height="18" rx="4"/><rect x="38" y="10" width="20" height="18" rx="4"/>'
+        '<rect x="64" y="10" width="20" height="18" rx="4"/>'
+        f'<circle cx="24" cy="66" r="8.5" fill="{center_dot}"/><circle cx="72" cy="66" r="8.5" fill="{center_dot}"/></g>'
+        f'<g transform="translate(560 630)" opacity="0.24">'
+        f'<circle r="34" stroke="{teal}" stroke-width="5.5"/>'
+        f'<path d="M-14 12V-13L0 3L14 -13V12" stroke="{teal}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
+        f'<g transform="translate(120 360)" opacity="0.22">'
+        f'<circle r="44" stroke="{violet}" stroke-width="5"/><path d="M0 -34L8.5 0L0 34L-8.5 0Z" fill="{violet}"/>'
+        f'<path d="M0 -34L8.5 0H-8.5Z" fill="{primary}"/></g>'
+        '</g></svg>'
+    )
+    b64 = base64.b64encode(svg.encode()).decode()
+    return (
+        "<style>"
+        f"html{{background:{page_bg}!important}}"
+        "body{background:transparent!important}"
+        ".stApp,[data-testid='stAppViewContainer'],[data-testid='stMain'],[data-testid='stHeader']{background:transparent!important}"
+        "body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;"
+        f"background-image:url(data:image/svg+xml;base64,{b64});"
+        "background-repeat:repeat;background-position:top left;background-size:440px 440px}"
+        "@media(max-width:640px){body::before{background-size:320px 320px}}"
+        "</style>"
+    )
+
+
+def hero_html() -> str:
+    chips = "".join(f"<span>{T(k)}</span>" for k in (
+        "chip_locate", "chip_ai", "chip_agenda", "chip_compare", "chip_world", "chip_maps"))
+    return (
+        f'<div class="hero"><div class="brand"><img alt="RouteGuide logo" src="data:image/svg+xml;base64,{LOGO_B64}"/>'
+        f'<div><div class="t"><b>Route</b>Guide</div>'
+        f'<div class="s">{T("hero_sub")}</div></div></div>'
+        f'<div class="chips">{chips}</div></div>'
+    )
 
 
 def step_header(n: int, title: str, color: str = ""):
@@ -427,12 +913,47 @@ def avatar_tile(key: str, selected: bool) -> str:
             f"<span>{AVATARS[key]}</span></div>")
 
 
+def avatar_grid_css(active_key: str, dark: bool) -> str:
+    """Makes each avatar button itself display its SVG icon cleanly with zero 'Use' buttons."""
+    base_bg = "#1b263f" if dark else "#ffffff"
+    base_bd = "#2a3958" if dark else "#e1e8f5"
+    hover_bg = "rgba(59, 130, 246, 0.16)" if dark else "#f3f7fd"
+    act_bg = "rgba(59, 130, 246, 0.22)" if dark else "#eef4ff"
+    act_bd = "#60a5fa" if dark else "#2f5bea"
+    rules = [
+        "[class*='st-key-ad_av_'] button {"
+        f"background-color: {base_bg} !important; border: 1.5px solid {base_bd} !important;"
+        "background-repeat: no-repeat !important; background-position: center 10px !important;"
+        "background-size: 46px 46px !important; height: 86px !important; padding: 56px 4px 6px !important;"
+        "border-radius: 12px !important; font-size: .72rem !important; font-weight: 600 !important;"
+        "display: flex !important; align-items: flex-end !important; justify-content: center !important;"
+        "transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease !important;"
+        "}",
+        "[class*='st-key-ad_av_'] button:hover {"
+        f"background-color: {hover_bg} !important; border-color: {act_bd} !important;"
+        "transform: translateY(-1px);"
+        "}",
+    ]
+    for k in AVATARS:
+        b64 = base64.b64encode(avatar_svg(k, 46).encode()).decode()
+        rules.append(f".st-key-ad_av_{k} button {{ background-image: url('data:image/svg+xml;base64,{b64}') !important; }}")
+    if active_key in AVATARS:
+        rules.append(
+            f".st-key-ad_av_{active_key} button {{"
+            f"border: 2px solid {act_bd} !important; background-color: {act_bg} !important;"
+            "box-shadow: 0 0 0 3px rgba(47,91,234,.22) !important;"
+            "}"
+        )
+    return "<style>" + "\n".join(rules) + "</style>"
+
+
 # --------------------------------------------------------------------------
 # Session state (stateless app: nothing leaves st.session_state, NFR-04)
 # --------------------------------------------------------------------------
 def empty_profile() -> dict:
     return {"spots": {}, "favorites": [], "history": [],
-            "settings": {"units": "metric", "lang": "en", "avatar": "compass", "default_start": ""}}
+            "settings": {"units": "metric", "lang": "en", "ui_lang": "en",
+                         "theme": "light", "avatar": "compass", "default_start": ""}}
 
 
 DEFAULTS = dict(
@@ -458,6 +979,20 @@ def init_state():
 
 
 ss = st.session_state
+
+
+def ui_lang() -> str:
+    v = ss.get("profile", {}).get("settings", {}).get("ui_lang", "en")
+    return v if v in UI_LANGS else "en"
+
+
+def is_dark() -> bool:
+    return ss.get("profile", {}).get("settings", {}).get("theme", "light") == "dark"
+
+
+def T(key: str, **kw) -> str:
+    txt = I18N[ui_lang()].get(key, I18N["en"].get(key, key))
+    return txt.format(**kw) if kw else txt
 
 
 def flash(channel: str, kind: str, msg: str):
@@ -488,9 +1023,14 @@ def haversine_km(lat1, lng1, lat2, lng2) -> float:
 
 def fmt_dur(sec: int) -> str:
     m = round(sec / 60)
+    tr = ui_lang() == "tr"
     if m < 1:
-        return "< 1 min"
+        return "< 1 dk" if tr else "< 1 min"
     h, m = divmod(m, 60)
+    if tr:
+        if h and m:
+            return f"{h} sa {m} dk"
+        return f"{h} sa" if h else f"{m} dk"
     if h and m:
         return f"{h} h {m} min"
     return f"{h} h" if h else f"{m} min"
@@ -597,7 +1137,7 @@ def looks_like_coords(text) -> bool:
 def short_address(addr: str) -> str:
     parts = [p.strip() for p in str(addr or "").split(",") if p.strip()]
     if not parts:
-        return "Selected address"
+        return "Seçilen adres" if ui_lang() == "tr" else "Selected address"
     return parts[0] if (len(parts[0]) >= 6 or len(parts) == 1) else ", ".join(parts[:2])
 
 
@@ -642,9 +1182,12 @@ class QuotaError(ApiError):
 
 def friendly(e: Exception) -> str:
     if isinstance(e, QuotaError):
-        return ("The service quota or rate limit was reached. Your inputs and the "
+        return ("Servis kotası veya hız sınırına ulaşıldı. Girdileriniz ve alınan sonuçlar korundu; lütfen birazdan tekrar deneyin."
+                if ui_lang() == "tr" else
+                "The service quota or rate limit was reached. Your inputs and the "
                 "results already retrieved are kept; please retry in a moment.")
-    return f"{e} Your inputs are kept; please retry."
+    suffix = " Girdileriniz korundu; lütfen tekrar deneyin." if ui_lang() == "tr" else " Your inputs are kept; please retry."
+    return f"{e}{suffix}"
 
 
 def _http(method: str, url: str, **kw):
@@ -955,7 +1498,7 @@ REC_SYSTEM = (
     "from Google Places. Choose ONLY from the candidates and refer to them by their "
     "'cid'. Never invent venues. Prefer strong ratings with many reviews, fit with the "
     "traveler's preferences, and convenience relative to the start and existing stops. "
-    "Write every rationale in 1-2 plain English sentences. Respond with JSON only."
+    "Write every rationale in 1-2 plain sentences in the requested language. Respond with JSON only."
 )
 
 
@@ -992,8 +1535,10 @@ def ai_popular_picks(category_label: str, prefs: str) -> list[dict]:
     cands = gather_candidates([CATEGORIES[category_label]["q"]], anchor)
     if not cands:
         return []
+    out_lang = "Turkish" if ui_lang() == "tr" else "English"
     prompt = json.dumps({
         "task": f"Pick the 3 best '{category_label}' venues, best first.",
+        "rationale_language": out_lang,
         "traveler_preferences": prefs or "none given",
         "start": ss.start["address"] or ss.start["name"],
         "existing_stops": [s["name"] for s in ss.stops],
@@ -1027,13 +1572,17 @@ def daily_plan(interests: str, hours: int, pace: str, budget: str) -> dict:
         qs = [str(q) for q in (data.get("queries") if isinstance(data, dict) else None) or []]
         queries = qs[:4] or DEFAULT_PLAN_QUERIES
     else:
-        notice = "No preferences specified: a general, category-balanced plan was used."
+        notice = ("Tercih belirtilmedi: genel, kategorilere dengeli dağılmış bir plan kullanıldı."
+                  if ui_lang() == "tr" else
+                  "No preferences specified: a general, category-balanced plan was used.")
     cands = gather_candidates(queries, anchor, limit=15)
     if not cands:
         return {"picks": [], "summary": "", "notice": notice, "hours": hours}
+    out_lang = "Turkish" if ui_lang() == "tr" else "English"
     prompt = json.dumps({
         "task": "Build a one-day plan from the candidates. Choose between 1 and 5 venues. "
                 "Visiting order does not matter (routing is handled elsewhere).",
+        "output_language": out_lang,
         "interests": interests.strip() or "none given (balance categories)",
         "available_hours": hours,
         "pace": pace, "target_number_of_venues_for_pace": PACE_TARGET[pace],
@@ -1070,20 +1619,19 @@ def daily_plan(interests: str, hours: int, pace: str, budget: str) -> dict:
 # --------------------------------------------------------------------------
 def add_stop(place: dict) -> tuple[bool, str]:
     if not ss.start:
-        return False, "Set a starting point before adding stops."
+        return False, T("msg_set_start_before")
     if len(ss.stops) >= MAX_STOPS:
-        return False, (f"Limit reached: a maximum of {MAX_STOPS} stops is allowed. "
-                       "Remove a stop to add another.")
+        return False, T("msg_limit_stops", max=MAX_STOPS)
     for s in ss.stops:
         if s["id"] == place["id"] or haversine_km(s["lat"], s["lng"], place["lat"], place["lng"]) < 0.03:
-            return False, f"“{place['name']}” is already in your itinerary."
+            return False, T("msg_already_stop", name=place["name"])
     keep = ("id", "name", "address", "lat", "lng", "rating", "reviews", "price", "type",
             "uri", "rationale", "hours")
     stop = {k: place.get(k) for k in keep}
     stop["visit_minutes"] = snap(place.get("visit_minutes") or DEFAULT_STAY)
     stop["slot"] = place.get("slot") if place.get("slot") in SLOTS else "any"
     ss.stops.append(stop)
-    return True, f"Added “{place['name']}”."
+    return True, T("msg_added_stop", name=place["name"])
 
 
 def cb_add_stop(place: dict, clear_ai: bool = False):
@@ -1110,7 +1658,7 @@ def cb_move(i: int, d: int):
 def cb_remove(i: int):
     if 0 <= i < len(ss.stops):
         name = ss.stops.pop(i)["name"]
-        flash("stops", "info", f"Removed “{name}”.")
+        flash("stops", "info", T("msg_removed_stop", name=name))
 
 
 def cb_add_plan_selection():
@@ -1119,7 +1667,7 @@ def cb_add_plan_selection():
         return
     chosen = [p for i, p in enumerate(plan["picks"]) if ss.get(f"plan_{ss.plan_no}_{i}")]
     if not chosen:
-        flash("stops", "warning", "Select at least one venue to add.")
+        flash("stops", "warning", T("msg_sel_one_venue"))
         return
     added, blocked = 0, 0
     for p in chosen:
@@ -1129,11 +1677,9 @@ def cb_add_plan_selection():
         else:
             blocked += 1
     if blocked:
-        flash("stops", "error",
-              f"Added {added} of {len(chosen)} selected venues. The limit is {MAX_STOPS} "
-              "stops (or a venue was already in your list).")
+        flash("stops", "error", T("msg_blocked_venues", added=added, total=len(chosen), max=MAX_STOPS))
     else:
-        flash("stops", "success", f"Added {added} venue(s). Your day is being built below.")
+        flash("stops", "success", T("msg_built_venues", added=added))
     if added:
         ss.auto_generate = True
     ss.plan = None
@@ -1346,6 +1892,10 @@ def merge_profile(data) -> dict:
             prof["settings"]["units"] = cfg["units"]
         if cfg.get("lang") in LANGS:
             prof["settings"]["lang"] = cfg["lang"]
+        if cfg.get("ui_lang") in UI_LANGS:
+            prof["settings"]["ui_lang"] = cfg["ui_lang"]
+        if cfg.get("theme") in THEMES:
+            prof["settings"]["theme"] = cfg["theme"]
         if cfg.get("avatar") in AVATARS:
             prof["settings"]["avatar"] = cfg["avatar"]
         if isinstance(cfg.get("default_start"), str):
@@ -1472,14 +2022,37 @@ def cb_retry_sync():
     ss.profile_email = None
 
 
-def cb_setting():
+def cb_account_setting():
     cfg = ss.profile["settings"]
-    label = ss.get("set_units")
-    cfg["units"] = next((k for k, v in UNIT_LABELS.items() if v == label), "metric")
-    if ss.get("set_lang") in LANGS:
-        cfg["lang"] = ss["set_lang"]
     chosen = ss.get("set_default")
     cfg["default_start"] = chosen if chosen in ss.profile["spots"] else ""
+    persist()
+    flash("account", "success", T("settings_saved"))
+
+
+def cb_app_setting():
+    cfg = ss.profile["settings"]
+    if ss.get("set_ui_lang") in UI_LANGS:
+        cfg["ui_lang"] = ss["set_ui_lang"]
+    if ss.get("set_theme") in THEMES:
+        cfg["theme"] = ss["set_theme"]
+    if ss.get("set_units") in UNIT_KEYS:
+        cfg["units"] = ss["set_units"]
+    if ss.get("set_lang") in LANGS:
+        cfg["lang"] = ss["set_lang"]
+    persist()
+    flash("account", "success", T("settings_saved"))
+
+
+def cb_toggle_theme():
+    cfg = ss.profile["settings"]
+    cfg["theme"] = "light" if cfg.get("theme") == "dark" else "dark"
+    persist()
+
+
+def cb_toggle_ui_lang():
+    cfg = ss.profile["settings"]
+    cfg["ui_lang"] = "tr" if cfg.get("ui_lang", "en") == "en" else "en"
     persist()
 
 
@@ -1499,11 +2072,11 @@ def cb_save_favorite(key: str):
         return
     name = str(ss.get(key, "")).strip()[:60]
     if not name:
-        flash("fav", "warning", "Please type a name for this favorite.")
+        flash("fav", "warning", T("msg_type_fav"))
         return
     favs = ss.profile["favorites"]
     if len(favs) >= MAX_FAVORITES:
-        flash("fav", "error", f"You can keep up to {MAX_FAVORITES} favorites. Delete one first.")
+        flash("fav", "error", T("msg_fav_limit", max=MAX_FAVORITES))
         return
     favs.insert(0, {
         "id": uuid.uuid4().hex[:10], "name": name,
@@ -1512,8 +2085,8 @@ def cb_save_favorite(key: str):
         "stops": [{k: s.get(k) for k in STOP_KEYS} for s in ss.stops],
         "optimize": bool(ss.optimize)})
     ok = persist()
-    where = "to your account" if (ss.profile_email and ok) else "for this session only"
-    flash("fav", "success" if ok else "warning", f"Saved “{name}” {where}.")
+    where = T("where_account") if (ss.profile_email and ok) else T("where_session")
+    flash("fav", "success" if ok else "warning", T("msg_saved_where", name=name, where=where))
 
 
 def cb_delete_favorite(fid: str):
@@ -1530,7 +2103,7 @@ def load_route(route: dict, label: str):
     ss.optimize = bool(route.get("optimize", True))
     ss.result = None
     ss.auto_generate = True
-    flash("stops", "success", f"Loaded “{label}”.")
+    flash("stops", "success", T("msg_loaded", name=label))
 
 
 def cb_load_favorite(fid: str):
@@ -1551,11 +2124,11 @@ def cb_history_to_favorite(hid: str):
         return
     favs = ss.profile["favorites"]
     if len(favs) >= MAX_FAVORITES:
-        flash("account", "error", f"You can keep up to {MAX_FAVORITES} favorites. Delete one first.")
+        flash("account", "error", T("msg_fav_limit", max=MAX_FAVORITES))
         return
     favs.insert(0, dict(h, id=uuid.uuid4().hex[:10]))
     ok = persist()
-    flash("account", "success" if ok else "warning", f"“{h['name']}” was added to your favorites.")
+    flash("account", "success" if ok else "warning", T("msg_hist_to_fav", name=h["name"]))
 
 
 def cb_delete_history(hid: str):
@@ -1618,23 +2191,22 @@ def history_when(h: dict) -> str:
         return ""
 
 
-@st.dialog("Welcome to RouteGuide")
+@st.dialog("RouteGuide")
 def login_dialog():
-    st.markdown("Sign in to **keep your places and favorite routes** and use them on every device.")
+    st.subheader(T("login_title"))
+    st.markdown(T("login_desc"))
     if CUSTOM_AUTH:
-        st.link_button("Continue with Google", google_auth_url(), type="primary",
+        st.link_button(T("continue_google"), google_auth_url(), type="primary",
                        use_container_width=True)
-        st.caption("Google opens in a new tab. Finish signing in there and continue in that tab.")
+        st.caption(T("google_new_tab"))
     elif AUTH_ENABLED:
-        st.button("Continue with Google", on_click=st.login, type="primary",
+        st.button(T("continue_google"), on_click=st.login, type="primary",
                   use_container_width=True, key="dlg_login")
     else:
-        st.warning("Sign-in is not set up on this deployment yet. Add the sign-in settings to the "
-                   "app secrets (see README: “Sign in with Google”). Open the app with ?debug=1 to see what is missing.")
-    if st.button("Continue as guest", use_container_width=True, key="dlg_guest"):
+        st.warning(T("login_not_setup"))
+    if st.button(T("continue_guest"), use_container_width=True, key="dlg_guest"):
         st.rerun()
-    st.caption("Guests can use everything. Places and favorites are simply forgotten "
-               "when the page is closed.")
+    st.caption(T("guest_forget"))
 
 
 def cb_open_login():
@@ -1652,107 +2224,151 @@ def _act(fn, *args, reopen: bool = True):
     st.rerun()
 
 
-@st.dialog("My account", width="large")
+@st.dialog("RouteGuide", width="large")
 def account_dialog():
+    st.subheader(T("account_dlg"))
     show_flash("account")
     u = current_user()
-    if u:
-        icon = ss.profile["settings"].get("avatar", "compass")
-        st.markdown(f"<div class='startcard' style='display:flex;gap:.8rem;align-items:center'>"
-                    f"{avatar_img(icon, 44)}<div><b>{safe(u['name'])}</b>"
-                    f"<div class='sub'>{safe(u['email'])} · "
-                    f"{'synced to your account' if storage_enabled() else 'stored for this session only'}</div></div></div>",
-                    unsafe_allow_html=True)
-    else:
-        st.info("You are browsing as a guest. Sign in to keep your places, favorites, history and settings.")
-    t1, t2, t3, t4 = st.tabs(["Settings", "Favorites", "History", "Places"])
-    with t1:
-        cfg = ss.profile["settings"]
+    cfg = ss.profile["settings"]
+    t_acc, t_app, t_fav, t_hist, t_places = st.tabs([
+        T("tab_account"), T("tab_app"), T("tab_favorites"), T("tab_history"), T("tab_places")
+    ])
+
+    # --- Tab 1: Account Settings (personalization, icon selection, email, default start) ---
+    with t_acc:
         if u:
-            st.markdown("**Choose your profile icon**")
+            icon = cfg.get("avatar", "compass")
+            sync_txt = T("synced_acc") if storage_enabled() else T("session_only")
+            st.markdown(
+                f"<div class='startcard' style='display:flex;gap:.8rem;align-items:center'>"
+                f"{avatar_img(icon, 44)}<div><b>{safe(u['name'])}</b>"
+                f"<div class='sub'>{safe(u['email'])} · {safe(sync_txt)}</div></div></div>",
+                unsafe_allow_html=True,
+            )
+            st.markdown(f"**{T('choose_icon')}**")
+            st.markdown(avatar_grid_css(icon, is_dark()), unsafe_allow_html=True)
             keys = list(AVATARS)
+            av_labels = AVATAR_LABELS[ui_lang()]
             for row in range(0, len(keys), 4):
                 for col, k in zip(st.columns(4), keys[row:row + 4]):
-                    sel = cfg.get("avatar", "compass") == k
-                    col.markdown(avatar_tile(k, sel), unsafe_allow_html=True)
-                    if col.button("Active" if sel else "Use", key=f"ad_av_{k}", disabled=sel):
+                    if col.button(av_labels[k], key=f"ad_av_{k}", use_container_width=True):
                         _act(cb_set_avatar, k)
         else:
-            st.caption("Profile icons are available after you sign in.")
-        st.selectbox("Distance units", list(UNIT_LABELS.values()), key="set_units",
-                     index=list(UNIT_LABELS).index(cfg["units"]))
-        st.selectbox("Map data language", list(LANGS), key="set_lang", format_func=LANGS.get,
-                     index=list(LANGS).index(cfg["lang"]))
-        options = ["None"] + list(ss.profile["spots"])
-        current = cfg.get("default_start") if cfg.get("default_start") in ss.profile["spots"] else "None"
-        st.selectbox("Default starting address", options, index=options.index(current), key="set_default")
-        st.caption("Language applies to place names you search or add from now on. The default "
-                   "starting address is used automatically when you sign in.")
-        if st.button("Save settings", key="ad_save", type="primary"):
-            _act(cb_setting)
-    with t2:
+            st.info(T("guest_info"))
+            if AUTH_ENABLED:
+                if CUSTOM_AUTH:
+                    st.link_button(T("continue_google"), google_auth_url(), type="primary", use_container_width=True)
+                else:
+                    if st.button(T("continue_google"), key="ad_dlg_login", type="primary", use_container_width=True):
+                        st.login()
+            st.caption(T("icons_guest_hint"))
+
+        spot_names = list(ss.profile["spots"])
+        options = ["__none__"] + spot_names
+        current = cfg.get("default_start") if cfg.get("default_start") in ss.profile["spots"] else "__none__"
+        st.selectbox(
+            T("default_start"), options, index=options.index(current), key="set_default",
+            format_func=lambda k: T("default_none") if k == "__none__" else k,
+        )
+        st.caption(T("default_start_hint"))
+        c_save, c_out = st.columns(2)
+        if c_save.button(T("save_account_prefs"), key="ad_save_acc", type="primary"):
+            _act(cb_account_setting)
+        if u and c_out.button(T("sign_out"), key="ad_logout"):
+            _act(cb_logout, reopen=False)
+
+    # --- Tab 2: App Settings (UI language, light/dark theme, distance units, map data language) ---
+    with t_app:
+        st.selectbox(
+            T("ui_lang_lbl"), list(UI_LANGS), key="set_ui_lang",
+            format_func=UI_LANGS.get, index=list(UI_LANGS).index(ui_lang()),
+        )
+        st.selectbox(
+            T("theme_lbl"), list(THEMES), key="set_theme",
+            format_func=lambda k: T(f"theme_{k}"), index=list(THEMES).index(cfg.get("theme", "light")),
+        )
+        st.selectbox(
+            T("units_lbl"), list(UNIT_KEYS), key="set_units",
+            format_func=lambda k: T(f"unit_{k}"), index=list(UNIT_KEYS).index(cfg.get("units", "metric")),
+        )
+        st.selectbox(
+            T("map_lang_lbl"), list(LANGS), key="set_lang",
+            format_func=LANGS.get, index=list(LANGS).index(cfg.get("lang", "en")),
+        )
+        st.caption(T("app_settings_hint"))
+        if st.button(T("save_app_settings"), key="ad_save_app", type="primary"):
+            _act(cb_app_setting)
+
+    # --- Tab 3: Favorites ---
+    with t_fav:
         favs = ss.profile["favorites"]
         if not favs:
-            st.caption("No favorites yet. Build a day, then press “Save as favorite”.")
+            st.caption(T("no_favs"))
         for f in favs:
             st.markdown(card_html("★", f["name"],
-                                  [f"{len(f['stops'])} stops · from {short_address(f['start']['name'])}"],
+                                  [T("stops_from", n=len(f["stops"]), addr=short_address(f["start"]["name"]))],
                                   "#d98a1f"), unsafe_allow_html=True)
             c1, c2 = st.columns(2)
-            if c1.button("Load & plan", key=f"ad_fl_{f['id']}"):
+            if c1.button(T("load_plan"), key=f"ad_fl_{f['id']}"):
                 _act(cb_load_favorite, f["id"], reopen=False)
-            if c2.button("Delete", key=f"ad_fd_{f['id']}"):
+            if c2.button(T("delete"), key=f"ad_fd_{f['id']}"):
                 _act(cb_delete_favorite, f["id"])
-    with t3:
+
+    # --- Tab 4: History ---
+    with t_hist:
         hist = ss.profile["history"]
         if not hist:
-            st.caption("Routes you build appear here automatically.")
+            st.caption(T("no_hist"))
         for h in hist:
             bits = []
             if h.get("transit_sec") is not None:
-                bits.append(f"Transit {fmt_dur(h['transit_sec'])}")
+                bits.append(T("transit_short", dur=fmt_dur(h["transit_sec"])))
             if h.get("driving_sec") is not None:
-                bits.append(f"Drive {fmt_dur(h['driving_sec'])}")
+                bits.append(T("drive_short", dur=fmt_dur(h["driving_sec"])))
             if h.get("fare"):
                 bits.append(h["fare"])
             st.markdown(card_html(str(len(h["stops"])), h["name"], [history_when(h), " · ".join(bits)],
                                   "#2f5bea"), unsafe_allow_html=True)
             c1, c2, c3 = st.columns(3)
-            if c1.button("Open", key=f"ad_ho_{h['id']}"):
+            if c1.button(T("open_btn"), key=f"ad_ho_{h['id']}"):
                 _act(cb_load_history, h["id"], reopen=False)
-            if c2.button("Favorite", key=f"ad_hf_{h['id']}"):
+            if c2.button(T("fav_btn"), key=f"ad_hf_{h['id']}"):
                 _act(cb_history_to_favorite, h["id"])
-            if c3.button("Delete", key=f"ad_hd_{h['id']}"):
+            if c3.button(T("delete"), key=f"ad_hd_{h['id']}"):
                 _act(cb_delete_history, h["id"])
-        if hist and st.button("Clear history", key="ad_hclear"):
+        if hist and st.button(T("clear_hist"), key="ad_hclear"):
             _act(cb_clear_history)
-    with t4:
+
+    # --- Tab 5: Saved Places ---
+    with t_places:
         spots = ss.profile["spots"]
         if not spots:
-            st.caption("No saved places yet. Set a start address, then use “Save place”.")
+            st.caption(T("no_spots"))
         for i, (name, p) in enumerate(spots.items()):
             st.markdown(card_html(name[:1].upper(), name, [p.get("address") or p["name"]], "#0f9d8a"),
                         unsafe_allow_html=True)
             c1, c2 = st.columns(2)
-            if c1.button("Use as start", key=f"ad_su_{i}"):
+            if c1.button(T("use_as_start"), key=f"ad_su_{i}"):
                 _act(cb_use_saved, name, reopen=False)
-            if c2.button("Delete", key=f"ad_sd_{i}"):
+            if c2.button(T("delete"), key=f"ad_sd_{i}"):
                 _act(cb_delete_spot, name)
-    if u and st.button("Sign out", key="ad_logout"):
-        _act(cb_logout, reopen=False)
 
 
 def top_bar():
-    """Top-right corner: account chip (signed in) or Account + Sign in (guest)."""
+    """Top-right corner: quick theme/language toggles + account chip (signed in) or Account + Sign in."""
     u = current_user()
     with st.container(key="topbar"):
+        st.button("☀️" if is_dark() else "🌙", on_click=cb_toggle_theme, key="tb_theme",
+                  help=T("theme_light") if is_dark() else T("theme_dark"))
+        st.button("EN" if ui_lang() == "tr" else "TR", on_click=cb_toggle_ui_lang, key="tb_lang",
+                  help=T("ui_lang_lbl"))
         if u:
             icon = ss.profile["settings"].get("avatar", "compass")
             st.markdown(f"<div class='avatar'>{avatar_img(icon, 36)}</div>", unsafe_allow_html=True)
             st.button(u["name"].split()[0][:14], on_click=cb_open_account, key="open_account")
         else:
-            st.button("Account", on_click=cb_open_account, key="open_account")
-            st.button("Sign in", on_click=cb_open_login, key="open_login")
+            st.button(T("account_btn"), on_click=cb_open_account, key="open_account")
+            st.button(T("sign_in_btn"), on_click=cb_open_login, key="open_login")
     if not u and ss.pop("show_login", False):
         ss.welcome_shown = True
         login_dialog()
@@ -1984,7 +2600,7 @@ def section_account():
             st.caption("No secret values are shown. Remove ?debug=1 from the address to hide this panel.")
     if ss.account_note:
         st.warning(ss.account_note)
-        st.button("Retry loading my data", on_click=cb_retry_sync, key="retry_sync")
+        st.button(T("retry_sync"), on_click=cb_retry_sync, key="retry_sync")
 
 
 # --------------------------------------------------------------------------
@@ -2001,7 +2617,7 @@ def set_start(place: dict, source: str):
     address = "" if looks_like_coords(place.get("address")) else place.get("address", "")
     name = place["name"]
     if looks_like_coords(name):
-        name = short_address(address) if address else "Selected address"
+        name = short_address(address) if address else short_address("")
     ss.start = {"id": place.get("id") or "start", "name": name,
                 "address": address, "lat": place["lat"],
                 "lng": place["lng"], "source": source, "tz": tz}
@@ -2028,7 +2644,7 @@ def cb_gps_accept():
 def cb_gps_reject():
     ss.gps_candidates = []
     ss.gps_state = "idle"
-    flash("start", "info", "No problem. Type your full street address in the Search tab.")
+    flash("start", "info", T("msg_no_problem_search"))
 
 
 def cb_use_saved(name: str):
@@ -2039,7 +2655,7 @@ def cb_use_saved(name: str):
         elif name in PRESET_SPOTS:
             res = places_search(PRESET_SPOTS[name], n=1)
             if not res:
-                flash("start", "error", "That saved spot could not be resolved. Try the search tab.")
+                flash("start", "error", T("no_addr_found"))
                 return
             set_start(dict(res[0], name=name), "saved")
     except ApiError as e:
@@ -2059,23 +2675,22 @@ def cb_save_spot(key: str):
     if not s_:
         return
     if not name:
-        flash("start_saved", "warning", "Please type a name for this place.")
+        flash("start_saved", "warning", T("msg_type_place_name"))
         return
     spots = ss.profile["spots"]
     if name not in spots and len(spots) >= MAX_SPOTS:
-        flash("start_saved", "error", f"You can save up to {MAX_SPOTS} places. Delete one first.")
+        flash("start_saved", "error", T("msg_spot_limit", max=MAX_SPOTS))
         return
     spots[name] = {k: s_.get(k) for k in PLACE_KEYS}
     ok = persist()
-    where = "to your account" if (ss.profile_email and ok) else "for this session only"
-    flash("start_saved", "success" if ok else "warning", f"Saved “{name}” {where}.")
+    where = T("where_account") if (ss.profile_email and ok) else T("where_session")
+    flash("start_saved", "success" if ok else "warning", T("msg_saved_where", name=name, where=where))
 
 
 def gps_tab():
     state = ss.gps_state
     if state == "pending":
-        st.caption("Your browser will ask for permission to use your location. We turn it into a street "
-                   "address for you, so you never need to type coordinates.")
+        st.caption(T("gps_perm"))
         loc = get_geolocation()
         if loc:
             coords = loc.get("coords") if isinstance(loc, dict) else None
@@ -2092,76 +2707,74 @@ def gps_tab():
             st.rerun()
     elif state == "found":
         cands = ss.gps_candidates
-        st.markdown("**Is this your address?**")
-        st.radio("Your address", range(len(cands)), key=f"gps_choice_{ss.gps_no}",
+        st.markdown(f"**{T('is_this_addr')}**")
+        st.radio(T("your_addr"), range(len(cands)), key=f"gps_choice_{ss.gps_no}",
                  label_visibility="collapsed", format_func=lambda i: cands[i]["address"])
         c1, c2 = st.columns(2)
-        c1.button("Use this address", on_click=cb_gps_accept, key="gps_ok")
-        c2.button("Another address", on_click=cb_gps_reject, key="gps_no")
+        c1.button(T("use_this_addr"), on_click=cb_gps_accept, key="gps_ok")
+        c2.button(T("another_addr"), on_click=cb_gps_reject, key="gps_no")
     elif state == "noaddr":
-        st.info("We found your location but could not turn it into a street address. "
-                "Please type your full street address in the Search tab.")
+        st.info(T("gps_noaddr"))
         if ss.gps_error:
             st.caption(ss.gps_error)
-        st.button("Try location again", on_click=cb_gps_retry, key="gps_retry2")
+        st.button(T("try_loc_again"), on_click=cb_gps_retry, key="gps_retry2")
     elif state == "denied":
-        st.info("Location access is unavailable or was denied. No problem: type your full street "
-                "address in the **Search** tab, or pick a saved address.")
-        st.button("Try location again", on_click=cb_gps_retry, key="gps_retry")
+        st.info(T("gps_denied"))
+        st.button(T("try_loc_again"), on_click=cb_gps_retry, key="gps_retry")
     else:
-        st.button("Use my current location", on_click=cb_gps_retry, key="gps_use")
+        st.button(T("use_my_loc"), on_click=cb_gps_retry, key="gps_use")
 
 
 def saved_tab():
     names = list(ss.profile["spots"]) + list(PRESET_SPOTS)
     if not names:
-        st.info("No saved places yet. Set a start point, then use “Save place”.")
+        st.info(T("no_saved_yet"))
         return
-    choice = st.selectbox("Choose a spot", names, key="saved_choice")
-    st.button("Use this spot", on_click=cb_use_saved, args=(choice,), key="saved_use")
+    choice = st.selectbox(T("choose_spot"), names, key="saved_choice")
+    st.button(T("use_this_spot"), on_click=cb_use_saved, args=(choice,), key="saved_use")
 
 
 def start_search_tab():
-    st.caption("Type your full street address. Matching addresses are suggested below.")
+    st.caption(T("search_addr_hint"))
     with st.form("start_form"):
-        q = st.text_input("Full street address", placeholder="Street and number, district, city")
-        go = st.form_submit_button("Find address", use_container_width=True)
+        q = st.text_input(T("full_street_addr"), placeholder=T("addr_ph"))
+        go = st.form_submit_button(T("find_addr"), use_container_width=True)
     if go:
         if not q.strip():
-            st.warning("Please type your street address.")
+            st.warning(T("type_addr_warn"))
         else:
             try:
                 ss.start_results = places_search(q.strip(), n=5)
                 ss.start_search_no += 1
                 if not ss.start_results:
-                    st.error("No address found. Add the street number, district and city and try again.")
+                    st.error(T("no_addr_found"))
             except ApiError as e:
                 st.error(friendly(e))
     if ss.start_results:
         res = ss.start_results
-        st.radio("Select your address", range(len(res)), key=f"start_radio_{ss.start_search_no}",
+        st.radio(T("select_addr"), range(len(res)), key=f"start_radio_{ss.start_search_no}",
                  format_func=lambda i: place_label(res[i]))
-        st.caption("Not the right one? Add the street number, district and city, then search again.")
-        st.button("Use this address", on_click=cb_set_start_from_results, key="start_set")
+        st.caption(T("not_right_one"))
+        st.button(T("use_this_addr"), on_click=cb_set_start_from_results, key="start_set")
 
 
 def section_start():
-    step_header(1, "Where are you starting?", "#0f9d8a")
+    step_header(1, T("step1"), "#0f9d8a")
     if ss.start:
         s_ = ss.start
         addr = s_["address"] if s_["address"] and s_["address"] != s_["name"] else ""
-        tzinfo = f" · Time zone {s_['tz']}" if s_.get("tz") else ""
-        st.markdown(f"<div class='startcard'><div class='lbl'>Starting point</div><b>{safe(s_['name'])}</b>"
+        tzinfo = T("tz_prefix", tz=s_["tz"]) if s_.get("tz") else ""
+        st.markdown(f"<div class='startcard'><div class='lbl'>{T('start_point')}</div><b>{safe(s_['name'])}</b>"
                     f"<div class='sub'>{safe(addr)}{safe(tzinfo)}</div></div>", unsafe_allow_html=True)
         show_flash("start_saved")
         c1, c2 = st.columns(2)
-        c1.button("Change", on_click=cb_clear_start, key="chg_start")
-        with c2.popover("Save place"):
-            st.text_input("Name", value="Home", key="spot_name", max_chars=40)
-            st.button("Save", on_click=cb_save_spot, args=("spot_name",), key="spot_save")
+        c1.button(T("change_btn"), on_click=cb_clear_start, key="chg_start")
+        with c2.popover(T("save_place_btn")):
+            st.text_input(T("name_lbl"), value="Ev" if ui_lang() == "tr" else "Home", key="spot_name", max_chars=40)
+            st.button(T("save_btn"), on_click=cb_save_spot, args=("spot_name",), key="spot_save")
         return
     show_flash("start")
-    t1, t2, t3 = st.tabs(["My location", "Saved", "Search"])
+    t1, t2, t3 = st.tabs([T("tab_my_loc"), T("tab_saved"), T("tab_search")])
     with t1:
         gps_tab()
     with t2:
@@ -2187,126 +2800,127 @@ def stars(p: dict) -> str:
 def pick_card(p: dict):
     meta = [stars(p), p["address"]]
     if p.get("slot") and p["slot"] != "any":
-        meta.insert(1, f"{SLOTS[p['slot']]} · ~{p.get('visit_minutes', DEFAULT_STAY)} min")
+        slot_lbl = SLOT_LABELS[ui_lang()][p["slot"]]
+        meta.insert(1, f"{slot_lbl} · ~{p.get('visit_minutes', DEFAULT_STAY)} " + ("dk" if ui_lang() == "tr" else "min"))
     st.markdown(card_html("AI", p["name"], meta, "#2f5bea"), unsafe_allow_html=True)
     if p.get("rationale"):
-        st.markdown(f"<span class='sub'>Why: {safe(p['rationale'])}</span>", unsafe_allow_html=True)
+        st.markdown(f"<span class='sub'>{T('why_lbl')} {safe(p['rationale'])}</span>", unsafe_allow_html=True)
 
 
 def tab_search_stop(full: bool):
     anchor = ss.stops[-1] if ss.stops else ss.start
     with st.form("stop_form"):
-        q = st.text_input("Venue name or full address", placeholder="e.g. Kemeralti Bazaar, Konak, Izmir")
-        go = st.form_submit_button("Search", use_container_width=True, disabled=full)
+        q = st.text_input(T("venue_lbl"), placeholder=T("venue_ph"))
+        go = st.form_submit_button(T("search_btn"), use_container_width=True, disabled=full)
     if go:
         if not q.strip():
-            st.warning("Please type a venue name or address.")
+            st.warning(T("type_venue_warn"))
         else:
             try:
                 ss.stop_results = places_search(q.strip(), bias=anchor, n=5, rich=True)
                 ss.stop_search_no += 1
                 if not ss.stop_results:
-                    st.error("Location not found. Try another spelling.")
+                    st.error(T("loc_not_found"))
             except ApiError as e:
                 st.error(friendly(e))
     if ss.stop_results and not full:
         res = ss.stop_results
-        st.radio("Select the intended venue", range(len(res)), key=f"stop_radio_{ss.stop_search_no}",
+        st.radio(T("select_venue"), range(len(res)), key=f"stop_radio_{ss.stop_search_no}",
                  format_func=lambda i: f"{res[i]['name']} - {res[i]['address']}")
-        st.button("Add to itinerary", on_click=cb_add_from_search, key="stop_add")
+        st.button(T("add_itinerary"), on_click=cb_add_from_search, key="stop_add")
 
 
 def tab_ai_pick(full: bool):
-    cat = st.selectbox("Category", list(CATEGORIES), key="ai_cat")
-    prefs = st.text_input("Preferences (optional)", key="ai_prefs",
-                          placeholder="e.g. quiet, vegetarian, good for photos")
-    if st.button("Get AI recommendation", disabled=full, key="ai_go"):
+    cat_map = CAT_LABELS[ui_lang()]
+    cat = st.selectbox(T("cat_lbl"), list(CATEGORIES), format_func=cat_map.get, key="ai_cat")
+    prefs = st.text_input(T("prefs_lbl"), key="ai_prefs", placeholder=T("prefs_ph"))
+    if st.button(T("get_ai_rec"), disabled=full, key="ai_go"):
         try:
-            with st.spinner("Finding a popular, verified place..."):
+            with st.spinner(T("finding_place")):
                 ss.ai_picks = ai_popular_picks(cat, prefs)
                 ss.ai_idx = 0
             if not ss.ai_picks:
-                st.warning("No results found. Try another category or search manually.")
+                st.warning(T("no_results"))
         except ApiError as e:
             ss.ai_picks = []
-            st.error("Recommendation unavailable right now. You can still add stops with the "
-                     f"Search tab. ({e})")
+            st.error(T("ai_unavail", e=e))
     picks, idx = ss.ai_picks, ss.ai_idx
     if picks and not full:
         if idx < len(picks):
             with st.container(border=True):
-                st.caption(f"Pick {idx + 1} of {len(picks)} · verified on Google Maps")
+                st.caption(T("pick_of", idx=idx + 1, total=len(picks)))
                 pick_card(picks[idx])
                 c1, c2 = st.columns(2)
-                c1.button("Add", on_click=cb_add_stop, args=(picks[idx], True), key=f"ai_add_{idx}")
-                c2.button("Next pick", on_click=lambda: ss.update(ai_idx=ss.ai_idx + 1), key=f"ai_next_{idx}")
+                c1.button(T("add_btn"), on_click=cb_add_stop, args=(picks[idx], True), key=f"ai_add_{idx}")
+                c2.button(T("next_pick"), on_click=lambda: ss.update(ai_idx=ss.ai_idx + 1), key=f"ai_next_{idx}")
         else:
-            st.info("No more picks for this search. Try another category or search manually.")
+            st.info(T("no_more_picks"))
 
 
 def tab_daily_plan(full: bool, remaining: int):
-    st.caption("Tell me about your day. I pick the places, then build a timed agenda "
-               "and the best route between them.")
+    st.caption(T("plan_intro"))
+    pace_map = PACE_LABELS[ui_lang()]
+    budget_map = BUDGET_LABELS[ui_lang()]
     with st.form("plan_form"):
-        interests = st.text_area("Interests", placeholder="e.g. history, street food, sea views",
-                                 height=80)
-        hours = st.slider("Available hours", 1, 12, 4)
-        pace = st.select_slider("Pace", options=list(PACE_TARGET), value="Moderate")
-        budget = st.selectbox("Budget", BUDGETS)
-        go = st.form_submit_button("Plan my day", use_container_width=True, disabled=full)
+        interests = st.text_area(T("interests_lbl"), placeholder=T("interests_ph"), height=80)
+        hours = st.slider(T("avail_hours"), 1, 12, 4)
+        pace = st.select_slider(T("pace_lbl"), options=list(PACE_TARGET), value="Moderate",
+                                format_func=pace_map.get)
+        budget = st.selectbox(T("budget_lbl"), BUDGETS, format_func=budget_map.get)
+        go = st.form_submit_button(T("plan_my_day"), use_container_width=True, disabled=full)
     if go:
         try:
-            with st.spinner("Building your plan..."):
+            with st.spinner(T("building_plan")):
                 ss.plan = daily_plan(interests, hours, pace, budget)
                 ss.plan_no += 1
             if not ss.plan["picks"]:
-                st.warning("No results found. Try different interests or search manually.")
+                st.warning(T("no_plan_res"))
                 ss.plan = None
             else:
                 ss.day_hours = hours
                 ss.day_summary = ss.plan.get("summary", "")
         except ApiError as e:
             ss.plan = None
-            st.error(f"Suggestions unavailable right now. You can still add stops manually. ({e})")
+            st.error(T("sugg_unavail", e=e))
     plan = ss.plan
     if plan and not full:
         if plan.get("notice"):
             st.info(plan["notice"])
         if plan.get("summary"):
-            st.markdown(f"<div class='daycard'><b>Day overview</b><br>{safe(plan['summary'])}</div>",
+            st.markdown(f"<div class='daycard'><b>{T('day_overview')}</b><br>{safe(plan['summary'])}</div>",
                         unsafe_allow_html=True)
         total = 0
+        slot_map = SLOT_LABELS[ui_lang()]
         for i, p in enumerate(plan["picks"]):
             color = PALETTE[i % len(PALETTE)]
             on = st.checkbox(f"**{p['name']}**", value=i < remaining, key=f"plan_{ss.plan_no}_{i}")
             st.markdown(card_html(str(i + 1), p["name"],
-                                  [stars(p), f"{SLOTS[p['slot']]} · ~{p['visit_minutes']} min",
+                                  [stars(p), f"{slot_map[p['slot']]} · ~{p['visit_minutes']} " + ("dk" if ui_lang() == "tr" else "min"),
                                    p["address"]], color)
-                        + f"<div class='sub' style='margin:-.2rem 0 .6rem'>Why: {safe(p['rationale'])}</div>",
+                        + f"<div class='sub' style='margin:-.2rem 0 .6rem'>{T('why_lbl')} {safe(p['rationale'])}</div>",
                         unsafe_allow_html=True)
             if on:
                 total += p["visit_minutes"]
-        st.caption(f"Selected visit time: ~{fmt_dur(total * 60)} of {plan['hours']} h available "
-                   "(travel time not included).")
-        st.button("Add selected and build my day", on_click=cb_add_plan_selection,
+        st.caption(T("sel_visit_time", dur=fmt_dur(total * 60), h=plan["hours"]))
+        st.button(T("add_sel_build"), on_click=cb_add_plan_selection,
                   key="plan_add", type="primary")
 
 
 def section_stops():
-    step_header(2, "Pick your stops", "#2f5bea")
+    step_header(2, T("step2"), "#2f5bea")
     if not ss.start:
-        st.info("Set a starting point first. Stops can be added once it is confirmed.")
+        st.info(T("set_start_first"))
         return
     n = len(ss.stops)
     full = n >= MAX_STOPS
     pips = "".join(f"<span class='pip{' on' if i < n else ''}' style='--c:{PALETTE[i]}'></span>"
                    for i in range(MAX_STOPS))
-    st.markdown(f"<div class='pips'>{pips}<span class='cnt'>{n}/{MAX_STOPS} stops</span></div>",
+    st.markdown(f"<div class='pips'>{pips}<span class='cnt'>{T('stops_counter', n=n, max=MAX_STOPS)}</span></div>",
                 unsafe_allow_html=True)
     show_flash("stops")
     if full:
-        st.warning(f"Limit reached: a maximum of {MAX_STOPS} stops is allowed. "
-                   "Remove a stop to add another.")
+        st.warning(T("limit_reached", max=MAX_STOPS))
+    slot_map = SLOT_LABELS[ui_lang()]
     for i, s in enumerate(ss.stops):
         color = PALETTE[i % len(PALETTE)]
         st.markdown(card_html(str(i + 1), s["name"], [stars(s), s["address"]], color),
@@ -2314,18 +2928,18 @@ def section_stops():
         slot_keys = list(SLOTS)
         a, b = st.columns(2)
         s["visit_minutes"] = a.selectbox(
-            "Stay", VISIT_OPTIONS, index=VISIT_OPTIONS.index(snap(s.get("visit_minutes"))),
-            format_func=lambda m: f"{m} min", key=f"vm_{s['id']}")
+            T("stay_lbl"), VISIT_OPTIONS, index=VISIT_OPTIONS.index(snap(s.get("visit_minutes"))),
+            format_func=lambda m: T("min_unit", m=m), key=f"vm_{s['id']}")
         s["slot"] = b.selectbox(
-            "Best time", slot_keys, index=slot_keys.index(s.get("slot", "any")),
-            format_func=lambda k: SLOTS[k], key=f"sl_{s['id']}")
+            T("best_time_lbl"), slot_keys, index=slot_keys.index(s.get("slot", "any")),
+            format_func=slot_map.get, key=f"sl_{s['id']}")
         c1, c2, c3 = st.columns(3)
-        c1.button("Up", key=f"up_{s['id']}", on_click=cb_move, args=(i, -1),
-                  disabled=i == 0, help="Move up")
-        c2.button("Down", key=f"dn_{s['id']}", on_click=cb_move, args=(i, 1),
-                  disabled=i == n - 1, help="Move down")
-        c3.button("Remove", key=f"rm_{s['id']}", on_click=cb_remove, args=(i,), help="Remove")
-    t1, t2, t3 = st.tabs(["Search", "AI pick", "Daily plan"])
+        c1.button(T("up_btn"), key=f"up_{s['id']}", on_click=cb_move, args=(i, -1),
+                  disabled=i == 0, help=T("up_help"))
+        c2.button(T("dn_btn"), key=f"dn_{s['id']}", on_click=cb_move, args=(i, 1),
+                  disabled=i == n - 1, help=T("dn_help"))
+        c3.button(T("rm_btn"), key=f"rm_{s['id']}", on_click=cb_remove, args=(i,), help=T("rm_help"))
+    t1, t2, t3 = st.tabs([T("tab_search"), T("tab_ai_pick"), T("tab_daily_plan")])
     with t1:
         tab_search_stop(full)
     with t2:
@@ -2384,10 +2998,10 @@ def planned_departure() -> datetime:
 def generate():
     ss.gen_error = None
     if not ss.start:
-        st.warning("Please set a starting point first.")
+        st.warning(T("need_start_warn"))
         return
     if not ss.stops:
-        st.warning("Add at least one stop before generating the itinerary.")
+        st.warning(T("need_stop_warn"))
         return
     t0 = time.perf_counter()
     start, stops = ss.start, list(ss.stops)
@@ -2429,8 +3043,10 @@ def generate():
         items = [(a, b, d) for (a, b), d in zip(pair_seq, deps)]
         transit = ensure_legs(items, "TRANSIT")
     except ApiError as e:
-        ss.gen_error = (friendly(e) + " Legs already retrieved stay cached, so only the "
-                        "missing ones are requested next time. No partial total is shown.")
+        tail = (" Önbellekteki etaplar korundu; bir sonraki denemede yalnızca eksik olanlar istenir."
+                if ui_lang() == "tr" else
+                " Legs already retrieved stay cached, so only the missing ones are requested next time. No partial total is shown.")
+        ss.gen_error = friendly(e) + tail
         ss.result = None
         return
     driving, driving_error = None, None
@@ -2480,13 +3096,13 @@ def cmp_html(t_total, d_total) -> str:
 
     def box(label, val, key):
         win = faster == key
-        txt = fmt_dur(val) if val is not None else "unavailable"
-        badge = "<span class='badge'>Faster</span>" if win else ""
+        txt = fmt_dur(val) if val is not None else T("unavailable")
+        badge = f"<span class='badge'>{T('faster_badge')}</span>" if win else ""
         return (f"<div class='box{' win' if win else ''}'><div class='lbl'>{label}</div>"
                 f"<div class='val'>{txt}</div>{badge}</div>")
 
-    return ("<div class='cmp'>" + box("Public transit", t_total, "transit")
-            + box("Driving", d_total, "driving") + "</div>")
+    return ("<div class='cmp'>" + box(T("mode_transit"), t_total, "transit")
+            + box(T("mode_drive"), d_total, "driving") + "</div>")
 
 
 def fare_summary(legs: list[dict]):
@@ -2500,10 +3116,9 @@ def fare_summary(legs: list[dict]):
         elif not (t["status"] == "ok" and t.get("seconds") == 0):
             missing.append(i)
     if not totals:
-        return "fare not available", None
+        return T("fare_unavail"), None
     head = " + ".join(fmt_money(v, c) for c, v in totals.items())
-    note = (f"incomplete: fare not available for leg(s) {', '.join(map(str, missing))}"
-            if missing else None)
+    note = (T("fare_incomplete", legs=", ".join(map(str, missing))) if missing else None)
     return head, note
 
 
@@ -2511,18 +3126,24 @@ def build_agenda(r: dict, day_start: datetime, mode: str):
     """Turn the optimized route into a timed agenda (travel + stay for every stop)."""
     seq, legs = r["ordered"], r["legs"]
     by_id = {s_["id"]: s_ for s_ in ss.stops}
-    label = {"transit": "Transit", "drive": "Drive", "walk": "Walk"}
-    plain = {"transit": "public transit", "drive": "driving", "walk": "walking"}
+    tr_lang = ui_lang() == "tr"
+    label = {"transit": "Toplu taşıma" if tr_lang else "Transit",
+             "drive": "Araç" if tr_lang else "Drive",
+             "walk": "Yürüyüş" if tr_lang else "Walk"}
+    plain = {"transit": "toplu taşıma" if tr_lang else "public transit",
+             "drive": "araç" if tr_lang else "driving",
+             "walk": "yürüyüş" if tr_lang else "walking"}
     t = day_start
     items = [{"kind": "start", "start": t, "end": t, "title": seq[0]["name"],
-              "sub": "Your day begins", "color": "#0f9d8a"}]
+              "sub": T("day_begins"), "color": "#0f9d8a"}]
     unknown, mismatch, closed = [], [], []
+    slot_map = SLOT_LABELS[ui_lang()]
     for i, leg in enumerate(legs):
         dest = seq[i + 1]
         stop = by_id.get(dest["id"], dest)
         tr, dr, wk = leg["transit"], leg["driving"], leg.get("walking")
         okw = wk if wk and wk["status"] == "ok" else None
-        if mode == "Public transit":
+        if mode == "transit":
             want = "transit"
             cands = [("transit", tr), ("walk", okw if okw and okw["seconds"] <= 1800 else None),
                      ("drive", dr), ("walk", okw)]
@@ -2537,15 +3158,17 @@ def build_agenda(r: dict, day_start: datetime, mode: str):
             if x.get("meters"):
                 bits.append(fmt_dist(x["meters"]))
             if kind != want:
-                bits.append(f"no route for the chosen mode, used {plain[kind]}")
+                bits.append(f"seçilen modda rota yok, {plain[kind]} kullanıldı" if tr_lang
+                            else f"no route for the chosen mode, used {plain[kind]}")
             elif kind == "transit" and x.get("fare"):
-                bits.append("est. fare " + fmt_money(x["fare"]["amount"], x["fare"]["currency"]))
+                bits.append(("tahmini ücret " if tr_lang else "est. fare ")
+                            + fmt_money(x["fare"]["amount"], x["fare"]["currency"]))
         else:
             unknown.append(i + 1)
         depart = t
         t = t + timedelta(minutes=math.ceil(secs / 60))
         title = (f"{label[kind]} · {fmt_dur(secs)} → {dest['name']}" if chosen
-                 else f"Travel time unknown → {dest['name']}")
+                 else (("Ulaşım süresi bilinmiyor" if tr_lang else "Travel time unknown") + f" → {dest['name']}"))
         items.append({"kind": "travel", "start": depart, "end": t, "title": title,
                       "sub": " · ".join(bits)})
         stay = int(stop.get("visit_minutes") or DEFAULT_STAY)
@@ -2553,17 +3176,27 @@ def build_agenda(r: dict, day_start: datetime, mode: str):
         t = t + timedelta(minutes=stay)
         slot = stop.get("slot", "any")
         if slot_penalty(slot, arrive.hour * 60 + arrive.minute) > 0:
-            mismatch.append(f"{dest['name']} starts at {arrive:%H:%M}, outside its preferred "
-                            f"{SLOTS[slot].lower()} window.")
+            if tr_lang:
+                mismatch.append(f"{dest['name']} ziyareti {arrive:%H:%M} saatinde başlıyor; tercih edilen "
+                                f"{slot_map[slot].lower()} aralığının dışında.")
+            else:
+                mismatch.append(f"{dest['name']} starts at {arrive:%H:%M}, outside its preferred "
+                                f"{slot_map[slot].lower()} window.")
         is_open = open_status(stop.get("hours"), week_min_of(arrive), stay)
         if is_open is False:
-            closed.append(f"{dest['name']} may be closed at {arrive:%H:%M} on {arrive:%A} "
-                          "(opening hours from Google).")
+            if tr_lang:
+                closed.append(f"{dest['name']} {arrive:%H:%M} saatinde kapalı olabilir (Google açılış saatleri).")
+            else:
+                closed.append(f"{dest['name']} may be closed at {arrive:%H:%M} on {arrive:%A} "
+                              "(opening hours from Google).")
+        closed_tag = (" · Kapalı olabilir" if tr_lang else " · May be closed") if is_open is False else ""
+        sub_txt = (f"{stay} dk · {t:%H:%M} bitiş{closed_tag}" if tr_lang
+                   else f"{stay} min · until {t:%H:%M}{closed_tag}")
         items.append({"kind": "visit", "start": arrive, "end": t, "title": dest["name"],
-                      "sub": f"{stay} min · until {t:%H:%M}" + (" · May be closed" if is_open is False else ""),
+                      "sub": sub_txt,
                       "addr": dest.get("address", ""),
                       "extra": stop.get("rationale") or "", "color": PALETTE[i % len(PALETTE)]})
-    items.append({"kind": "end", "start": t, "end": t, "title": "End of day",
+    items.append({"kind": "end", "start": t, "end": t, "title": T("end_of_day"),
                   "sub": "", "color": "#d98a1f"})
     return items, unknown, mismatch, closed
 
@@ -2579,7 +3212,7 @@ def timeline_html(items: list[dict]) -> str:
             body = (f"<div class='tl-travel'>{safe(it['title'])}"
                     + (f"<div class='sub'>{safe(it['sub'])}</div>" if it["sub"] else "") + "</div>")
         elif it["kind"] == "visit":
-            extra = f"<div class='sub'>Why: {safe(it['extra'])}</div>" if it["extra"] else ""
+            extra = f"<div class='sub'>{T('why_lbl')} {safe(it['extra'])}</div>" if it["extra"] else ""
             body = (f"<div class='tl-card'><div class='ttl'>{safe(it['title'])}</div>"
                     f"<div class='sub'>{safe(it['sub'])}</div>"
                     f"<div class='sub'>{safe(it['addr'])}</div>{extra}</div>")
@@ -2629,103 +3262,102 @@ def build_ics(items: list[dict]) -> str:
 
 
 def render_agenda(r: dict):
-    mode = st.radio("Travel between stops by", ["Public transit", "Driving"],
-                    horizontal=True, key="agenda_mode")
+    mode = st.radio(
+        T("travel_by"), ["transit", "drive"],
+        format_func=lambda m: T(f"mode_{m}"), horizontal=True, key="agenda_mode",
+    )
     day_start = planned_departure()
     items, unknown, mismatch, closed = build_agenda(r, day_start, mode)
     if ss.day_summary:
-        st.markdown(f"<div class='daycard'><b>Day overview</b><br>{safe(ss.day_summary)}</div>",
+        st.markdown(f"<div class='daycard'><b>{T('day_overview')}</b><br>{safe(ss.day_summary)}</div>",
                     unsafe_allow_html=True)
     st.markdown(timeline_html(items), unsafe_allow_html=True)
     total_min = int((items[-1]["start"] - day_start).total_seconds() // 60)
-    st.caption(f"Your day runs {day_start:%H:%M} → {items[-1]['start']:%H:%M} "
-               f"({fmt_dur(total_min * 60)} including travel)"
-               + (f", local time in {ss.start['tz']}." if ss.start.get("tz") else "."))
+    tz_part = (f" ({ss.start['tz']} yerel saati)." if ui_lang() == "tr" else f", local time in {ss.start['tz']}.") if ss.start.get("tz") else "."
+    st.caption(T("runs_caption", start=f"{day_start:%H:%M}", end=f"{items[-1]['start']:%H:%M}",
+                 dur=fmt_dur(total_min * 60), tz_part=tz_part))
     if ss.day_hours:
         if total_min > ss.day_hours * 60:
-            st.warning(f"This plan takes about {fmt_dur(total_min * 60)}, more than your "
-                       f"{ss.day_hours} h. Remove a stop or shorten a stay.")
+            st.warning(T("over_hours", dur=fmt_dur(total_min * 60), h=ss.day_hours))
         else:
-            st.success(f"Fits within your {ss.day_hours} h.")
+            st.success(T("fits_hours", h=ss.day_hours))
     for m in closed:
-        st.warning(m + " Consider moving it to another time or day.")
+        extra = " Başka bir saat veya güne almayı düşünebilirsiniz." if ui_lang() == "tr" else " Consider moving it to another time or day."
+        st.warning(m + extra)
     if unknown:
-        st.warning(f"Travel time is unknown for leg(s) {', '.join(map(str, unknown))}, "
-                   "so those legs are counted as 0 min.")
+        st.warning(T("unknown_legs", legs=", ".join(map(str, unknown))))
     for m in mismatch[:3]:
         st.info(m)
-    if mode == "Public transit":
-        st.caption(FARE_DISCLAIMER)
-    st.caption("Changed stay times? Press **Build my day** again to refresh transit times "
-               "for the new schedule (cached legs are reused).")
-    st.download_button("Add to calendar (.ics)", data=build_ics(items),
+    if mode == "transit":
+        st.caption(T("fare_disclaimer"))
+    st.caption(T("stay_changed"))
+    st.download_button(T("add_ics"), data=build_ics(items),
                        file_name="routeguide-day-plan.ics", mime="text/calendar", key="ics_dl")
 
 
 def render_route(r: dict):
     legs = r["legs"]
-    st.markdown("#### Optimized route")
-    info = {"planned": "Transit and traffic times are for your planned departure "
-                       "(local time at the start location).",
-            "past": "The planned time is in the past, so current conditions were used.",
-            "unavailable": "Time zone unavailable, so current conditions were used. "
-                           "Enable the Time Zone API for schedule-aware planning."}.get(r.get("depart_info"), "")
+    st.markdown(T("opt_route_hdr"))
+    info = {
+        "planned": T("depart_planned"),
+        "past": T("depart_past"),
+        "unavailable": T("depart_unavail"),
+    }.get(r.get("depart_info"), "")
     if info:
         st.caption(info)
     st.markdown("  \n".join(
-        (f"**Start** · {safe(name)}" if i == 0 else f"Stop {i} · {safe(name)}")
+        (T("start_badge", name=safe(name)) if i == 0 else T("stop_n", i=i, name=safe(name)))
         for i, name in enumerate(r["sequence"])), unsafe_allow_html=True)
 
-    st.markdown("#### Total travel time")
+    st.markdown(T("total_travel_hdr"))
     st.markdown(cmp_html(r["transit_total"], r["driving_total"]), unsafe_allow_html=True)
     t, d = r["transit_total"], r["driving_total"]
     if t is not None and d is not None and t != d:
-        st.caption(f"{'Public transit' if t < d else 'Driving'} is {fmt_dur(abs(t - d))} faster "
-                   "for the same stop order. Driving cost is not calculated.")
+        winner = T("mode_transit") if t < d else T("mode_drive")
+        st.caption(T("faster_note", winner=winner, dur=fmt_dur(abs(t - d))))
     if t is None:
         bad = [str(i) for i, l in enumerate(legs, 1) if l["transit"]["status"] != "ok"]
-        st.warning(f"Total transit duration is unavailable: no transit route found for leg(s) "
-                   f"{', '.join(bad)}. Replace or remove that stop.")
+        st.warning(T("transit_unavail", legs=", ".join(bad)))
     if d is None:
-        st.warning("Driving duration is unavailable right now"
-                   + (f" ({r['driving_error']})" if r["driving_error"] else "")
-                   + ". Your transit results are kept.")
+        err_part = f" ({r['driving_error']})" if r["driving_error"] else ""
+        st.warning(T("drive_unavail", err=err_part))
 
     head, note = fare_summary(legs)
-    st.markdown("<div class='fare'>Estimated public transit fare<br><b>" + safe(head) + "</b>"
+    st.markdown(f"<div class='fare'>{T('est_fare_hdr')}<br><b>" + safe(head) + "</b>"
                 + (f"<br><span class='sub'>{safe(note)}</span>" if note else "") + "</div>",
                 unsafe_allow_html=True)
-    st.caption(FARE_DISCLAIMER)
+    st.caption(T("fare_disclaimer"))
 
-    st.markdown("#### Leg by leg")
+    st.markdown(T("leg_by_leg"))
+    tr_lang = ui_lang() == "tr"
     for i, l in enumerate(legs, 1):
         t_, d_, w_ = l["transit"], l["driving"], l.get("walking")
         if t_["status"] == "ok":
-            tx = f"Transit: {fmt_dur(t_['seconds'])}" + (f" · {fmt_dist(t_['meters'])}" if t_.get("meters") else "")
+            tx = (("Toplu taşıma: " if tr_lang else "Transit: ") + fmt_dur(t_["seconds"])
+                  + (f" · {fmt_dist(t_['meters'])}" if t_.get("meters") else ""))
             tx += (" · " + fmt_money(t_["fare"]["amount"], t_["fare"]["currency"])
-                   if t_.get("fare") else " · fare not available")
+                   if t_.get("fare") else (" · ücret bilgisi yok" if tr_lang else " · fare not available"))
         else:
-            tx = "Transit: no route found · fare not available"
+            tx = "Toplu taşıma: rota bulunamadı · ücret bilgisi yok" if tr_lang else "Transit: no route found · fare not available"
             if w_ and w_["status"] == "ok":
-                tx += f"  \nWalk: {fmt_dur(w_['seconds'])} · {fmt_dist(w_['meters'])}"
-        dx = ("Drive: " + (fmt_dur(d_["seconds"]) + (f" · {fmt_dist(d_['meters'])}" if d_.get("meters") else "")
-                          if d_ and d_["status"] == "ok" else "unavailable"))
+                tx += ("  \n" + ("Yürüyüş: " if tr_lang else "Walk: ")
+                       + f"{fmt_dur(w_['seconds'])} · {fmt_dist(w_['meters'])}")
+        dx = (("Araç: " if tr_lang else "Drive: ")
+              + (fmt_dur(d_["seconds"]) + (f" · {fmt_dist(d_['meters'])}" if d_.get("meters") else "")
+                 if d_ and d_["status"] == "ok" else T("unavailable")))
         with st.container(border=True):
             st.markdown(f"**{i}. {safe(l['from'])} → {safe(l['to'])}**  \n{tx}  \n{dx}  \n"
-                        f"[Open this leg in Google Maps (transit)]({l['url']})",
+                        f"[{T('open_leg_maps')}]({l['url']})",
                         unsafe_allow_html=True)
 
-    st.markdown("#### Export")
-    st.link_button("Open in Google Maps", r["export_url"], type="primary",
-                   use_container_width=True)
-    st.caption("Google Maps does not support intermediate stops in transit mode, so the full "
-               "route opens in driving mode with every stop in the optimized order. Use the "
-               "per-leg links above for transit directions.")
-    with st.expander("Copy link"):
+    st.markdown(T("export_hdr"))
+    st.link_button(T("open_gmaps"), r["export_url"], type="primary", use_container_width=True)
+    st.caption(T("gmaps_note"))
+    with st.expander(T("copy_link")):
         st.code(r["export_url"], language=None)
-    st.caption(f"Calculated in {r['elapsed']:.1f} s (target: under 3 s; cached legs are reused).")
-    st.button("Refresh live data", on_click=lambda: ss.cache.pop("legs", None),
-              key="refresh_legs", help="Clears cached legs so the next calculation is fresh.")
+    st.caption(T("calc_in", sec=r["elapsed"]))
+    st.button(T("refresh_live"), on_click=lambda: ss.cache.pop("legs", None),
+              key="refresh_legs", help=T("refresh_help"))
 
 
 def render_results():
@@ -2735,11 +3367,9 @@ def render_results():
     if not r:
         return
     if r["signature"] != current_signature():
-        st.info("Your start point, stops, date or start time changed after the last calculation. "
-                "The old agenda, route and export link are disabled: press "
-                "**Build my day** again.")
+        st.info(T("sig_changed"))
         return
-    t1, t2 = st.tabs(["Daily agenda", "Route & compare"])
+    t1, t2 = st.tabs([T("tab_agenda"), T("tab_route_cmp")])
     with t1:
         render_agenda(r)
     with t2:
@@ -2749,35 +3379,33 @@ def render_results():
 def section_favorite():
     if not (ss.start and ss.stops):
         return
-    st.markdown("##### Save this plan")
+    st.markdown(T("save_this_plan"))
     show_flash("fav")
     default = ss.start["name"] + " → " + ss.stops[0]["name"]
     if len(ss.stops) > 1:
         default += f" +{len(ss.stops) - 1}"
     key = f"fav_name_{abs(hash(default)) % 100000}"
-    st.text_input("Favorite name", value=default[:60], key=key, max_chars=60,
+    st.text_input(T("fav_name_lbl"), value=default[:60], key=key, max_chars=60,
                   label_visibility="collapsed")
-    st.button("Save as favorite", on_click=cb_save_favorite, args=(key,), key="fav_save")
+    st.button(T("save_as_fav"), on_click=cb_save_favorite, args=(key,), key="fav_save")
 
 
 def section_generate():
-    step_header(3, "Your day & route", "#d98a1f")
+    step_header(3, T("step3"), "#d98a1f")
     if not ss.start:
-        st.info("Set a starting point and add stops to build your day.")
+        st.info(T("build_start_first"))
         return
     c1, c2 = st.columns(2)
-    c1.date_input("Date", value=local_now().date(), key="day_date")
-    c2.time_input("Day starts at", value=dtime(9, 0), key="day_start_time", step=900)
+    c1.date_input(T("date_lbl"), value=local_now().date(), key="day_date")
+    c2.time_input(T("day_starts_at"), value=dtime(9, 0), key="day_start_time", step=900)
     if ss.start.get("tz"):
-        st.caption(f"Times are local to the start location ({ss.start['tz']}).")
+        st.caption(T("tz_local", tz=ss.start["tz"]))
     elif ss.tz_error:
-        st.caption("Note: time zone lookup failed (enable the Time Zone API). Current conditions "
-                   "will be used instead of your planned time.")
-    st.checkbox("Optimize stop order (shortest transit, open venues, right time of day)",
-                key="optimize")
-    go = st.button("Build my day", type="primary", use_container_width=True, key="gen")
+        st.caption(T("tz_fail"))
+    st.checkbox(T("opt_checkbox"), key="optimize")
+    go = st.button(T("build_my_day"), type="primary", use_container_width=True, key="gen")
     if go or ss.pop("auto_generate", False):
-        with st.spinner("Calculating legs and building your agenda..."):
+        with st.spinner(T("calc_spinner")):
             generate()
     render_results()
     section_favorite()
@@ -2787,21 +3415,20 @@ def section_generate():
 # App
 # --------------------------------------------------------------------------
 def main():
-    st.markdown(CSS + BG_CSS, unsafe_allow_html=True)
-    if not MAPS_KEY:
-        st.error("GOOGLE_MAPS_API_KEY is missing. Add it to Streamlit secrets "
-                 "(see README.md) and reload.")
-        st.stop()
     init_state()
+    dark = is_dark()
+    st.markdown(build_css(dark) + build_bg_css(dark), unsafe_allow_html=True)
+    if not MAPS_KEY:
+        st.error(T("maps_key_missing"))
+        st.stop()
     handle_oauth_callback()
     restore_session()
     run_js_task()
     sync_account()
     top_bar()
-    st.markdown(HERO, unsafe_allow_html=True)
+    st.markdown(hero_html(), unsafe_allow_html=True)
     if not GEMINI_KEY:
-        st.caption("Note: GEMINI_API_KEY is not set: AI recommendations are unavailable, "
-                   "manual search and routing still work.")
+        st.caption(T("gemini_missing"))
     section_account()
     section_start()
     st.divider()
@@ -2809,9 +3436,8 @@ def main():
     st.divider()
     section_generate()
     st.divider()
-    st.caption("Guests: nothing is stored after you close or reset the app. "
-               "Signed-in users: only places, favorites and settings are saved.")
-    st.button("Reset session", on_click=lambda: ss.clear(), key="reset")
+    st.caption(T("footer_note"))
+    st.button(T("reset_session"), on_click=lambda: ss.clear(), key="reset")
 
 
 main()
