@@ -29,6 +29,7 @@ import os
 import re
 import secrets as pysecrets
 import time
+import zlib
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, time as dtime, timedelta, timezone
@@ -245,6 +246,25 @@ I18N = {
         "refresh_live": "Refresh live data", "refresh_help": "Clears cached legs for fresh times.",
         "save_this_plan": "##### Save this plan", "fav_name_lbl": "Favorite name", "save_as_fav": "Save as favorite",
         "reset_session": "Reset session",
+        "swap_btn": "🔄 Swap",
+        "swap_help": "Suggest a similar alternative nearby",
+        "swap_done": "Replaced {old} with {new}.",
+        "swap_none": "No suitable nearby alternative found.",
+        "reorder_hdr": "↕️ Adjust stop order or swap a stop",
+        "weather_indoor": "Indoor-friendly picks prioritized for this weather",
+        "weather_pleasant": "Great weather for both indoor & outdoor stops",
+        "step_prog_weather": "Checking weather forecast...",
+        "step_prog_routes": "Scanning stops & transit routes...",
+        "step_prog_traffic": "Checking traffic, walking & opening hours...",
+        "step_prog_agenda": "Building your daily plan...",
+        "step_prog_done": "Itinerary ready!",
+        "plan_prog_1": "Analyzing your interests...",
+        "plan_prog_2": "Checking weather & scanning nearby venues...",
+        "plan_prog_3": "Curating your personalized day...",
+        "plan_prog_done": "Suggestions ready!",
+        "add_pdf": "📄 Download PDF Trip Card",
+        "open_gmaps_short": "Open in Maps",
+        "stops_short": "{n} stops",
         "maps_key_missing": "GOOGLE_MAPS_API_KEY is missing. Add it to Streamlit secrets and reload.",
         "gemini_missing": "GEMINI_API_KEY is not set: AI picks are disabled, manual search still works.",
         "retry_sync": "Retry loading my data",
@@ -385,6 +405,25 @@ I18N = {
         "refresh_live": "Canlı verileri yenile", "refresh_help": "Önbelleği temizleyip güncel veri alır.",
         "save_this_plan": "##### Bu planı kaydet", "fav_name_lbl": "Favori adı", "save_as_fav": "Favori olarak kaydet",
         "reset_session": "Oturumu sıfırla",
+        "swap_btn": "🔄 Değiştir",
+        "swap_help": "Yakında benzer başka bir yer öner",
+        "swap_done": "{old} yerine {new} önerildi.",
+        "swap_none": "Yakında uygun başka bir alternatif bulunamadı.",
+        "reorder_hdr": "↕️ Durak sırasını düzenle veya değiştir",
+        "weather_indoor": "Bu hava durumu için kapalı mekânlara ağırlık veriliyor",
+        "weather_pleasant": "Açık ve kapalı mekânlar için uygun hava",
+        "step_prog_weather": "Hava durumu kontrol ediliyor...",
+        "step_prog_routes": "Duraklar ve ulaşım rotaları taranıyor...",
+        "step_prog_traffic": "Trafik, yürüyüş ve açılış saatleri kontrol ediliyor...",
+        "step_prog_agenda": "Günlük plan oluşturuluyor...",
+        "step_prog_done": "Günlük plan hazır!",
+        "plan_prog_1": "İlgi alanlarınız analiz ediliyor...",
+        "plan_prog_2": "Hava durumu ve yakındaki mekânlar taranıyor...",
+        "plan_prog_3": "Kişisel gün planınız hazırlanıyor...",
+        "plan_prog_done": "Öneriler hazır!",
+        "add_pdf": "📄 PDF Gezi Kartını İndir",
+        "open_gmaps_short": "Haritalar'da Aç",
+        "stops_short": "{n} durak",
         "maps_key_missing": "GOOGLE_MAPS_API_KEY eksik. Streamlit secrets içine ekleyip yenileyin.",
         "gemini_missing": "GEMINI_API_KEY ayarlı değil: YZ önerileri kapalı, elle arama ve rota çalışır.",
         "retry_sync": "Verilerimi tekrar yükle",
@@ -790,6 +829,38 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
 }}
 .summary-pill .ok {{ color: #10b981; font-weight: 700; }}
 .summary-pill .warn {{ color: #f59e0b; font-weight: 700; }}
+.weather-pill {{
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+  border: 1px solid var(--rg-why-bd); border-radius: 999px; padding: .35rem .8rem;
+  margin: .15rem 0 .65rem; background: var(--rg-why-bg); font-size: .82rem; font-weight: 600;
+  color: var(--rg-text);
+}}
+.mobile-dock {{
+  position: fixed; left: 50%; bottom: .75rem; transform: translateX(-50%);
+  width: min(740px, calc(100vw - 1.5rem)); z-index: 999;
+  display: flex; align-items: center; justify-content: space-between; gap: .7rem;
+  padding: .58rem .85rem; border-radius: 16px;
+  background: var(--rg-panel); border: 1px solid var(--rg-panel-bd);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .22);
+  color: var(--rg-text); font-size: .86rem; font-weight: 600;
+}}
+.mobile-dock .dock-meta {{
+  display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; min-width: 0;
+}}
+.mobile-dock .dock-btn {{
+  flex: none; text-decoration: none !important;
+  background: linear-gradient(135deg, #2f5bea, #0ea5c6); color: #fff !important;
+  padding: .42rem .9rem; border-radius: 999px; font-weight: 700; font-size: .82rem;
+  white-space: nowrap; box-shadow: 0 2px 8px rgba(47, 91, 234, .32);
+}}
+@media (max-width: 640px) {{
+  .mobile-dock {{
+    bottom: 0; left: 0; transform: none; width: 100%; border-radius: 16px 16px 0 0;
+    padding: .65rem .9rem calc(.65rem + env(safe-area-inset-bottom));
+  }}
+  .main .block-container {{ padding-bottom: 5.5rem !important; }}
+}}
 .startcard {{
   border-radius: 12px; padding: .7rem 1rem; margin-bottom: .5rem; border: 1px solid var(--rg-border);
   border-left: 4px solid #0ea5c6; color: var(--rg-text);
@@ -1074,6 +1145,7 @@ DEFAULTS = dict(
     result=None, gen_error=None,
     custom_user=None, token_checked=False, js_task=None, used_codes=[],
     optimize=True, day_hours=None, day_summary="", auto_generate=False,
+    rejected_ids=[],
     cache={}, flash={},
 )
 
@@ -1608,9 +1680,87 @@ REC_SYSTEM = (
 )
 
 
+
+def fetch_weather(lat: float, lng: float, day, dep_hour: int) -> dict | None:
+    """Free Open-Meteo hourly forecast (no API key). Returns None on error or >16d out."""
+    cache = ss.cache.setdefault("weather", {})
+    key = f"{round(lat, 3)},{round(lng, 3)},{day.isoformat()},{int(dep_hour)}"
+    if key in cache:
+        return cache[key]
+    try:
+        r = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                "latitude": round(lat, 4),
+                "longitude": round(lng, 4),
+                "hourly": "temperature_2m,precipitation_probability,weather_code",
+                "start_date": day.isoformat(),
+                "end_date": day.isoformat(),
+                "timezone": "auto",
+            },
+            timeout=5,
+        )
+        if r.status_code != 200:
+            cache[key] = None
+            return None
+        h = r.json().get("hourly") or {}
+        temps = h.get("temperature_2m") or []
+        probs = h.get("precipitation_probability") or []
+        codes = h.get("weather_code") or []
+        idx = max(0, min(len(temps) - 1, int(dep_hour)))
+        if not temps:
+            cache[key] = None
+            return None
+        temp_c = float(temps[idx])
+        precip = int(probs[idx]) if idx < len(probs) and probs[idx] is not None else 0
+        code = int(codes[idx]) if idx < len(codes) and codes[idx] is not None else 0
+        if code >= 95:
+            cond, icon = "storm", "⛈️"
+        elif precip >= 50 or code >= 51:
+            cond, icon = "rain", "🌧️"
+        elif temp_c >= 32:
+            cond, icon = "hot", "🥵"
+        elif temp_c <= 5:
+            cond, icon = "cold", "🧥"
+        elif code in (1, 2, 3):
+            cond, icon = "cloudy", "⛅"
+        else:
+            cond, icon = "clear", "☀️"
+        indoor_bias = cond in ("storm", "rain", "hot", "cold")
+        out = {
+            "temp_c": round(temp_c),
+            "precip_prob": precip,
+            "code": code,
+            "condition": cond,
+            "indoor_bias": indoor_bias,
+            "icon": icon,
+        }
+        cache[key] = out
+        return out
+    except Exception:
+        cache[key] = None
+        return None
+
+
+def weather_context() -> dict | None:
+    if not ss.start:
+        return None
+    d = ss.get("day_date") or local_now().date()
+    t = ss.get("day_start_time") or dtime(9, 0)
+    return fetch_weather(ss.start["lat"], ss.start["lng"], d, t.hour)
+
+
+def weather_pill_html(w: dict | None) -> str:
+    if not w:
+        return ""
+    note = T("weather_indoor") if w["indoor_bias"] else T("weather_pleasant")
+    return (f"<div class='weather-pill'><span>{w['icon']} {w['temp_c']}°C · %{w['precip_prob']}</span>"
+            f"<span>· {safe(note)}</span></div>")
+
+
 def gather_candidates(queries: list[str], anchor: dict, limit: int = 12) -> list[dict]:
     """Google Places candidates near the anchor, excluding places already used."""
-    exclude = {s["id"] for s in ss.stops} | {ss.start["id"]}
+    exclude = {s["id"] for s in ss.stops} | {ss.start["id"]} | set(ss.get("rejected_ids") or [])
     found: dict[str, dict] = {}
     for q in queries:
         for p in places_search(q, bias=anchor, radius_m=int(MAX_RADIUS_KM * 1000),
@@ -1642,9 +1792,15 @@ def ai_popular_picks(category_label: str, prefs: str) -> list[dict]:
     if not cands:
         return []
     out_lang = "Turkish" if ui_lang() == "tr" else "English"
+    w = weather_context()
+    w_rule = ("Prefer indoor venues (museums, cafes, covered spots) because weather is "
+              f"{w['condition']} ({w['temp_c']}C, {w['precip_prob']}% precip) and mention weather fit in rationale."
+              if w and w["indoor_bias"] else
+              (f"Weather is {w['condition']} ({w['temp_c']}C); indoor and outdoor both work." if w else "unknown"))
     prompt = json.dumps({
         "task": f"Pick the 3 best '{category_label}' venues, best first.",
         "rationale_language": out_lang,
+        "weather_guidance": w_rule,
         "traveler_preferences": prefs or "none given",
         "start": ss.start["address"] or ss.start["name"],
         "existing_stops": [s["name"] for s in ss.stops],
@@ -1663,11 +1819,13 @@ def ai_popular_picks(category_label: str, prefs: str) -> list[dict]:
     return picks
 
 
-def daily_plan(interests: str, hours: int, pace: str, budget: str) -> dict:
+def daily_plan(interests: str, hours: int, pace: str, budget: str, status_cb=None) -> dict:
     """UC-06: preference parsing (Gemini) -> Places candidates -> selection (Gemini)."""
     anchor = ss.start
     notice = None
     queries = DEFAULT_PLAN_QUERIES
+    if status_cb:
+        status_cb(T("plan_prog_1"))
     if interests.strip():
         data = gemini_json(json.dumps({
             "task": "Convert the traveler's interests into at most 4 short Google Places "
@@ -1681,14 +1839,26 @@ def daily_plan(interests: str, hours: int, pace: str, budget: str) -> dict:
         notice = ("Tercih belirtilmedi: dengeli bir genel plan kullanıldı."
                   if ui_lang() == "tr" else
                   "No preferences given: a balanced general plan was used.")
+    if status_cb:
+        status_cb(T("plan_prog_2"))
+    w = weather_context()
+    if w and w["indoor_bias"] and not interests.strip():
+        queries = ["museum", "cafe", "art gallery", "covered market"]
     cands = gather_candidates(queries, anchor, limit=15)
     if not cands:
-        return {"picks": [], "summary": "", "notice": notice, "hours": hours}
+        return {"picks": [], "summary": "", "notice": notice, "hours": hours, "weather": w}
+    if status_cb:
+        status_cb(T("plan_prog_3"))
     out_lang = "Turkish" if ui_lang() == "tr" else "English"
+    w_rule = ("Prioritize indoor venues (museums, cafes, covered markets) because forecast is "
+              f"{w['condition']} ({w['temp_c']}C, {w['precip_prob']}% precip) and explain weather fit in rationale."
+              if w and w["indoor_bias"] else
+              (f"Forecast is {w['condition']} ({w['temp_c']}C); balance indoor/outdoor venues." if w else "unknown"))
     prompt = json.dumps({
         "task": "Build a one-day plan from the candidates. Choose between 1 and 5 venues. "
                 "Visiting order does not matter (routing is handled elsewhere).",
         "output_language": out_lang,
+        "weather_guidance": w_rule,
         "interests": interests.strip() or "none given (balance categories)",
         "available_hours": hours,
         "pace": pace, "target_number_of_venues_for_pace": PACE_TARGET[pace],
@@ -1717,7 +1887,7 @@ def daily_plan(interests: str, hours: int, pace: str, budget: str) -> dict:
         picks.append(dict(c, rationale=str(item.get("rationale", ""))[:400],
                           visit_minutes=snap(vm), slot=slot if slot in SLOTS else "any"))
     summary = str(data.get("summary", ""))[:500] if isinstance(data, dict) else ""
-    return {"picks": picks[:5], "summary": summary, "notice": notice, "hours": hours}
+    return {"picks": picks[:5], "summary": summary, "notice": notice, "hours": hours, "weather": w}
 
 
 # --------------------------------------------------------------------------
@@ -1760,6 +1930,97 @@ def cb_move(i: int, d: int):
     if 0 <= j < len(ss.stops):
         ss.stops[i], ss.stops[j] = ss.stops[j], ss.stops[i]
 
+
+
+
+def ai_swap_stop(old: dict) -> dict | None:
+    """Find one verified nearby alternative matching the old stop's vibe, slot, and weather."""
+    rejected = list(ss.get("rejected_ids") or [])
+    if old.get("id") and old["id"] not in rejected:
+        rejected.append(old["id"])
+    ss.rejected_ids = rejected[-40:]
+    q = (old.get("type") or "popular place").replace("_", " ")
+    cands = gather_candidates([q, "cafe museum landmark"], old, limit=10)
+    if not cands:
+        return None
+    chosen = cands[0]
+    rationale = ""
+    if GEMINI_KEY:
+        try:
+            w = weather_context()
+            out_lang = "Turkish" if ui_lang() == "tr" else "English"
+            w_rule = (f"Weather is {w['condition']} ({w['temp_c']}C, {w['precip_prob']}% precip); "
+                      f"{'favor indoor venues' if w['indoor_bias'] else 'outdoor/indoor both fine'}.") if w else "unknown"
+            data = gemini_json(json.dumps({
+                "task": f"Pick 1 best replacement for '{old['name']}' in the same area and time slot '{old.get('slot', 'any')}'.",
+                "rationale_language": out_lang,
+                "weather_guidance": w_rule,
+                "candidates": candidate_payload(cands),
+                "output_format": {"cid": "<cid>", "rationale": "<1-2 sentence why>"},
+            }, ensure_ascii=False), REC_SYSTEM)
+            cmap = {c["cid"]: c for c in cands}
+            if isinstance(data, dict) and cmap.get(str(data.get("cid"))):
+                chosen = cmap[str(data["cid"])]
+                rationale = str(data.get("rationale", ""))[:400]
+        except ApiError:
+            pass
+    keep = ("id", "name", "address", "lat", "lng", "rating", "reviews", "price", "type", "uri", "hours")
+    new_stop = {k: chosen.get(k) for k in keep}
+    new_stop["visit_minutes"] = snap(old.get("visit_minutes") or DEFAULT_STAY)
+    new_stop["slot"] = old.get("slot") if old.get("slot") in SLOTS else "any"
+    new_stop["rationale"] = rationale or old.get("rationale") or ""
+    return new_stop
+
+
+def cb_swap_stop(i: int):
+    if not (0 <= i < len(ss.stops)):
+        return
+    old = ss.stops[i]
+    try:
+        alt = ai_swap_stop(old)
+    except ApiError as e:
+        flash("stops", "error", friendly(e))
+        return
+    if not alt:
+        flash("stops", "warning", T("swap_none"))
+        return
+    ss.stops[i] = alt
+    flash("stops", "success", T("swap_done", old=old["name"], new=alt["name"]))
+
+
+def cb_move_result(pos: int, delta: int):
+    r = ss.result
+    if not r or not r.get("ordered"):
+        return
+    seq = list(r["ordered"])
+    j = pos + delta
+    if not (1 <= pos < len(seq) and 1 <= j < len(seq)):
+        return
+    seq[pos], seq[j] = seq[j], seq[pos]
+    ss.stops = list(seq[1:])
+    ss.optimize = False
+    recompute_result_from_sequence(seq)
+
+
+def cb_swap_result_stop(pos: int):
+    r = ss.result
+    if not r or not r.get("ordered"):
+        return
+    seq = list(r["ordered"])
+    if not (1 <= pos < len(seq)):
+        return
+    old = seq[pos]
+    try:
+        alt = ai_swap_stop(old)
+    except ApiError as e:
+        ss.gen_error = friendly(e)
+        return
+    if not alt:
+        flash("stops", "warning", T("swap_none"))
+        return
+    seq[pos] = alt
+    ss.stops = list(seq[1:])
+    recompute_result_from_sequence(seq)
 
 def cb_remove(i: int):
     if 0 <= i < len(ss.stops):
@@ -2818,7 +3079,7 @@ def gps_tab():
                  label_visibility="collapsed", format_func=lambda i: cands[i]["address"])
         c1, c2 = st.columns(2)
         c1.button(T("use_this_addr"), on_click=cb_gps_accept, key="gps_ok", type="primary")
-        c2.button(T("another_addr"), on_click=cb_gps_reject, key="gps_no")
+        c2.button(T("another_addr"), on_click=cb_gps_reject, key="gps_reject")
     elif state == "noaddr":
         st.info(T("gps_noaddr"))
         if ss.gps_error:
@@ -2935,6 +3196,7 @@ def tab_search_stop(full: bool):
 
 
 def tab_ai_pick(full: bool):
+    st.markdown(weather_pill_html(weather_context()), unsafe_allow_html=True)
     cat_map = CAT_LABELS[ui_lang()]
     cat = st.selectbox(T("cat_lbl"), list(CATEGORIES), format_func=cat_map.get, key="ai_cat")
     prefs = st.text_input(T("prefs_lbl"), key="ai_prefs", placeholder=T("prefs_ph"))
@@ -2974,9 +3236,10 @@ def tab_daily_plan(full: bool, remaining: int):
         go = st.form_submit_button(T("plan_my_day"), use_container_width=True, disabled=full)
     if go:
         try:
-            with st.spinner(T("building_plan")):
-                ss.plan = daily_plan(interests, hours, pace, budget)
+            with st.status(T("building_plan"), expanded=True) as _pst:
+                ss.plan = daily_plan(interests, hours, pace, budget, status_cb=lambda m: _pst.write(m))
                 ss.plan_no += 1
+                _pst.update(label=T("plan_prog_done"), state="complete", expanded=False)
             if not ss.plan["picks"]:
                 st.warning(T("no_plan_res"))
                 ss.plan = None
@@ -2988,6 +3251,7 @@ def tab_daily_plan(full: bool, remaining: int):
             st.error(T("sugg_unavail", e=e))
     plan = ss.plan
     if plan and not full:
+        st.markdown(weather_pill_html(plan.get("weather") or weather_context()), unsafe_allow_html=True)
         if plan.get("notice"):
             st.info(plan["notice"])
         if plan.get("summary"):
@@ -3040,12 +3304,13 @@ def section_stops():
             s["slot"] = b.selectbox(
                 T("best_time_lbl"), slot_keys, index=slot_keys.index(s.get("slot", "any")),
                 format_func=slot_map.get, key=f"sl_{s['id']}")
-            c1, c2, c3 = st.columns(3)
+            c1, c2, c3, c4 = st.columns(4)
             c1.button(T("up_btn"), key=f"up_{s['id']}", on_click=cb_move, args=(i, -1),
                       disabled=i == 0, help=T("up_help"))
             c2.button(T("dn_btn"), key=f"dn_{s['id']}", on_click=cb_move, args=(i, 1),
                       disabled=i == n - 1, help=T("dn_help"))
-            c3.button(T("rm_btn"), key=f"rm_{s['id']}", on_click=cb_remove, args=(i,), help=T("rm_help"))
+            c3.button(T("swap_btn"), key=f"sw_{s['id']}", on_click=cb_swap_stop, args=(i,), help=T("swap_help"))
+            c4.button(T("rm_btn"), key=f"rm_{s['id']}", on_click=cb_remove, args=(i,), help=T("rm_help"))
         t1, t2, t3 = st.tabs([T("tab_search"), T("tab_ai_pick"), T("tab_daily_plan")])
         with t1:
             tab_search_stop(full)
@@ -3102,7 +3367,7 @@ def planned_departure() -> datetime:
     return datetime.combine(d, t, tzinfo=tz) if tz else datetime.combine(d, t)
 
 
-def generate():
+def generate(status_cb=None):
     ss.gen_error = None
     if not ss.start:
         st.warning(T("need_start_warn"))
@@ -3127,6 +3392,11 @@ def generate():
     def stay(p):
         return int(p.get("visit_minutes") or DEFAULT_STAY)
 
+    if status_cb:
+        status_cb(T('step_prog_weather'))
+    weather_context()
+    if status_cb:
+        status_cb(T('step_prog_routes'))
     try:
         if ss.optimize and n > 1:
             pairs = [(i, j) for i in range(n + 1) for j in range(1, n + 1) if i != j]
@@ -3139,8 +3409,37 @@ def generate():
         else:
             order = list(range(1, n + 1))
         seq = [start] + [nodes[k] for k in order]
-        pair_seq = list(zip(seq[:-1], seq[1:]))
-        # estimate when each leg starts, so transit/traffic are asked for the right time
+    except ApiError as e:
+        tail = (" Önbellekteki etaplar korundu; bir sonraki denemede yalnızca eksik olanlar istenir."
+                if ui_lang() == "tr" else
+                " Legs already retrieved stay cached, so only the missing ones are requested next time. No partial total is shown.")
+        ss.gen_error = friendly(e) + tail
+        ss.result = None
+        return
+    recompute_result_from_sequence(seq, t0=t0, status_cb=status_cb)
+
+
+def recompute_result_from_sequence(seq: list[dict], t0: float | None = None, status_cb=None):
+    t0 = t0 or time.perf_counter()
+    start = seq[0]
+    n = len(seq) - 1
+    day_start = planned_departure()
+    aware = day_start.tzinfo is not None
+    dep0 = bucket_iso(day_start)
+    if not aware:
+        depart_info = "unavailable"
+    elif dep0 is None:
+        depart_info = "past"
+    else:
+        depart_info = "planned"
+
+    def stay(p):
+        return int(p.get("visit_minutes") or DEFAULT_STAY)
+
+    pair_seq = list(zip(seq[:-1], seq[1:]))
+    if status_cb:
+        status_cb(T("step_prog_traffic"))
+    try:
         base = ensure_legs([(a, b, dep0) for a, b in pair_seq], "TRANSIT")
         clock, deps = day_start, []
         for (a, b), bl in zip(pair_seq, base):
@@ -3156,12 +3455,13 @@ def generate():
         ss.gen_error = friendly(e) + tail
         ss.result = None
         return
+
     driving, driving_error = None, None
     try:
         driving = ensure_legs(items, "DRIVE")
     except ApiError as e:
         driving_error = str(e)
-    walk = [None] * len(pair_seq)           # walking fallback where no transit route exists
+    walk = [None] * len(pair_seq)
     need = [i for i, t_ in enumerate(transit) if t_["status"] != "ok"]
     if need:
         try:
@@ -3170,6 +3470,8 @@ def generate():
         except ApiError:
             pass
 
+    if status_cb:
+        status_cb(T("step_prog_agenda"))
     legs_out = []
     for i, (a, b) in enumerate(pair_seq):
         legs_out.append({
@@ -3192,6 +3494,7 @@ def generate():
         "depart_info": depart_info,
         "export_url": maps_url(start, seq[1:], "driving"),
         "elapsed": elapsed,
+        "weather": weather_context(),
     }
     record_history()
 
@@ -3368,6 +3671,154 @@ def build_ics(items: list[dict]) -> str:
     return "\r\n".join(out)
 
 
+
+def _pdf_safe(text: str) -> str:
+    rep = {"ğ": "g", "Ğ": "G", "ş": "s", "Ş": "S", "ı": "i", "İ": "I",
+           "—": "-", "–": "-", "→": "->", "·": "-", "✓": "OK", "⚠": "!",
+           "✨": "*", "🕒": "", "📍": "", "🚌": "", "🚗": "", "🚶": ""}
+    for k, v in rep.items():
+        text = text.replace(k, v)
+    out = []
+    for ch in text:
+        try:
+            b = ch.encode("latin-1")
+            out.append(ch if b[0] >= 32 else " ")
+        except UnicodeEncodeError:
+            out.append(" ")
+    return "".join(out)
+
+
+def _pdf_esc(text: str) -> str:
+    s = _pdf_safe(text)
+    return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
+
+def _wrap_pdf(text: str, max_chars: int = 72) -> list[str]:
+    words = _pdf_safe(text).split()
+    lines, cur = [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 <= max_chars:
+            cur = f"{cur} {w}".strip()
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w[:max_chars]
+    if cur:
+        lines.append(cur)
+    return lines or [""]
+
+
+def build_agenda_pdf(r: dict, items: list[dict], day_start: datetime, mode: str, w: dict | None) -> bytes:
+    """Zero-dependency A4 single-page PDF trip card with vector route map summary."""
+    cmds = []
+    # Header banner (A4: 595 x 842)
+    cmds.append("0.118 0.227 0.541 rg 0 762 595 80 re f")
+    cmds.append("1 1 1 rg BT /F2 18 Tf 36 806 Td (RouteGuide - Daily Trip Card) Tj ET")
+    sub = f"{day_start:%Y-%m-%d %H:%M} | Mode: {mode.upper()}"
+    if w:
+        sub += f" | {w['temp_c']}C, {w['precip_prob']}% precip"
+    cmds.append(f"0.85 0.92 1 rg BT /F1 10 Tf 36 784 Td ({_pdf_esc(sub)}) Tj ET")
+
+    # Vector route map box (top band: x=36..559, y=612..746)
+    mx, my, mw, mh = 36.0, 612.0, 523.0, 134.0
+    cmds.append(f"0.965 0.976 0.992 rg {mx} {my} {mw} {mh} re f")
+    cmds.append(f"0.796 0.835 0.882 RG 0.8 w {mx} {my} {mw} {mh} re S")
+    cmds.append("0.32 0.39 0.48 rg BT /F2 9 Tf 46 732 Td (ROUTE MAP SUMMARY) Tj ET")
+
+    seq = r.get("ordered") or []
+    pts = [(float(p["lng"]), float(p["lat"]), p["name"]) for p in seq if p.get("lat") is not None]
+    if pts:
+        lngs = [pt[0] for pt in pts]
+        lats = [pt[1] for pt in pts]
+        min_x, max_x = min(lngs), max(lngs)
+        min_y, max_y = min(lats), max(lats)
+        span_x = max(max_x - min_x, 0.004)
+        span_y = max(max_y - min_y, 0.004)
+        px0, py0, pw, ph = mx + 28, my + 20, 250.0, 96.0
+        # subtle map grid
+        cmds.append("0.88 0.91 0.95 RG 0.5 w")
+        for g in range(1, 4):
+            gx = px0 + pw * g / 4
+            gy = py0 + ph * g / 4
+            cmds.append(f"{gx:.1f} {py0:.1f} m {gx:.1f} {py0+ph:.1f} l S")
+            cmds.append(f"{px0:.1f} {gy:.1f} m {px0+pw:.1f} {gy:.1f} l S")
+        coords = [
+            (px0 + (x - min_x) / span_x * pw, py0 + (y - min_y) / span_y * ph, nm)
+            for x, y, nm in pts
+        ]
+        if len(coords) > 1:
+            cmds.append("0.184 0.357 0.918 RG 1.8 w")
+            cmds.append(f"{coords[0][0]:.1f} {coords[0][1]:.1f} m " +
+                        " ".join(f"{cx:.1f} {cy:.1f} l" for cx, cy, _ in coords[1:]) + " S")
+        for idx, (cx, cy, nm) in enumerate(coords):
+            if idx == 0:
+                cmds.append("0.055 0.647 0.914 rg")
+            else:
+                cmds.append("0.184 0.357 0.918 rg")
+            cmds.append(f"{cx-6:.1f} {cy-6:.1f} 12 12 re f")
+            lbl = "S" if idx == 0 else str(idx)
+            cmds.append(f"1 1 1 rg BT /F2 7.5 Tf {cx-2.5:.1f} {cy-2.5:.1f} Td ({lbl}) Tj ET")
+            # Legend on right side of map box
+            ly = 720 - idx * 17
+            if ly >= my + 12:
+                cmds.append(f"0.08 0.14 0.23 rg BT /F1 8.5 Tf 332 {ly} Td ({_pdf_esc(lbl + '. ' + nm[:34])}) Tj ET")
+
+    # Agenda list
+    y = 588.0
+    cmds.append("0.08 0.14 0.23 rg BT /F2 11 Tf 36 592 Td (DAILY AGENDA) Tj ET")
+    cmds.append("0.85 0.89 0.94 RG 0.8 w 36 586 m 559 586 l S")
+    y = 568.0
+    for it in items:
+        if y < 44:
+            break
+        if it["kind"] == "end":
+            tstr = f"{it['start']:%H:%M}"
+            cmds.append(f"0.06 0.55 0.40 rg BT /F2 9.5 Tf 36 {y:.1f} Td ({_pdf_esc(tstr + '  ' + it['title'])}) Tj ET")
+            y -= 18
+            continue
+        tstr = f"{it['start']:%H:%M} - {it['end']:%H:%M}"
+        if it["kind"] == "travel":
+            line = f"{tstr}   {it['title']} ({it.get('sub', '')})"
+            cmds.append(f"0.35 0.43 0.53 rg BT /F1 8.5 Tf 42 {y:.1f} Td ({_pdf_esc(line[:92])}) Tj ET")
+            y -= 15
+        else:
+            cmds.append(f"0.184 0.357 0.918 rg BT /F2 9.5 Tf 36 {y:.1f} Td ({_pdf_esc(tstr)}) Tj ET")
+            cmds.append(f"0.08 0.14 0.23 rg BT /F2 10 Tf 112 {y:.1f} Td ({_pdf_esc(it['title'][:60])}) Tj ET")
+            y -= 13
+            if it.get("sub"):
+                cmds.append(f"0.32 0.39 0.48 rg BT /F1 8.5 Tf 112 {y:.1f} Td ({_pdf_esc(it['sub'][:78])}) Tj ET")
+                y -= 12
+            if it.get("extra"):
+                for wl in _wrap_pdf(it["extra"], 76)[:2]:
+                    if y < 44:
+                        break
+                    cmds.append(f"0.15 0.28 0.55 rg BT /F1 8 Tf 118 {y:.1f} Td ({_pdf_esc('AI: ' + wl)}) Tj ET")
+                    y -= 11
+            y -= 5
+
+    cmds.append("0.45 0.52 0.62 rg BT /F1 8 Tf 36 22 Td (Generated by RouteGuide) Tj ET")
+    stream_bytes = zlib.compress("\n".join(cmds).encode("latin-1", errors="replace"))
+
+    objs = [
+        b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+        b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj\n",
+        b"4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\n",
+        b"5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj\n",
+        f"6 0 obj << /Length {len(stream_bytes)} /Filter /FlateDecode >>\nstream\n".encode("ascii") + stream_bytes + b"\nendstream\nendobj\n",
+    ]
+    buf = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = [0]
+    for o in objs:
+        offsets.append(len(buf))
+        buf.extend(o)
+    xref_pos = len(buf)
+    buf.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode("ascii"))
+    for off in offsets[1:]:
+        buf.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    buf.extend(f"trailer << /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("ascii"))
+    return bytes(buf)
+
 def render_agenda(r: dict):
     mode = st.radio(
         T("travel_by"), ["transit", "drive"],
@@ -3375,6 +3826,9 @@ def render_agenda(r: dict):
     )
     day_start = planned_departure()
     items, unknown, mismatch, closed = build_agenda(r, day_start, mode)
+    w = r.get("weather") or weather_context()
+    if w:
+        st.markdown(weather_pill_html(w), unsafe_allow_html=True)
     if ss.day_summary:
         st.markdown(f"<div class='daycard'><b>{T('day_overview')}</b><br>{safe(ss.day_summary)}</div>",
                     unsafe_allow_html=True)
@@ -3389,6 +3843,19 @@ def render_agenda(r: dict):
             summary_right = f"<span class='ok'>✓ {T('fits_hours', h=ss.day_hours)}</span>"
     st.markdown(f"<div class='summary-pill'><span>🕒 {safe(summary_left)}</span>{summary_right}</div>",
                 unsafe_allow_html=True)
+    seq = r.get("ordered") or []
+    if len(seq) > 1:
+        with st.expander(T("reorder_hdr"), expanded=False):
+            for idx in range(1, len(seq)):
+                stp = seq[idx]
+                c_nm, c_up, c_dn, c_sw = st.columns([4, 1, 1, 2])
+                c_nm.markdown(f"**{idx}. {safe(stp['name'])}**")
+                c_up.button("⬆️", key=f"res_up_{idx}_{stp['id']}", on_click=cb_move_result,
+                            args=(idx, -1), disabled=idx == 1, help=T("up_help"))
+                c_dn.button("⬇️", key=f"res_dn_{idx}_{stp['id']}", on_click=cb_move_result,
+                            args=(idx, 1), disabled=idx == len(seq) - 1, help=T("dn_help"))
+                c_sw.button(T("swap_btn"), key=f"res_sw_{idx}_{stp['id']}", on_click=cb_swap_result_stop,
+                            args=(idx,), help=T("swap_help"))
     st.markdown(timeline_html(items), unsafe_allow_html=True)
     for m in closed:
         st.warning(m)
@@ -3398,8 +3865,13 @@ def render_agenda(r: dict):
         st.info(m)
     if mode == "transit":
         st.caption(T("fare_disclaimer"))
-    st.download_button(T("add_ics"), data=build_ics(items),
-                       file_name="routeguide-day-plan.ics", mime="text/calendar", key="ics_dl")
+    c_ics, c_pdf = st.columns(2)
+    c_ics.download_button(T("add_ics"), data=build_ics(items),
+                          file_name="routeguide-day-plan.ics", mime="text/calendar",
+                          key="ics_dl", use_container_width=True)
+    c_pdf.download_button(T("add_pdf"), data=build_agenda_pdf(r, items, day_start, mode, w),
+                          file_name="routeguide-trip-card.pdf", mime="application/pdf",
+                          key="pdf_dl", use_container_width=True)
 
 
 def render_route(r: dict):
@@ -3515,8 +3987,9 @@ def section_generate():
         st.checkbox(T("opt_checkbox"), key="optimize")
         go = st.button(T("build_my_day"), type="primary", use_container_width=True, key="gen")
         if go or ss.pop("auto_generate", False):
-            with st.spinner(T("calc_spinner")):
-                generate()
+            with st.status(T("calc_spinner"), expanded=True) as _gst:
+                generate(status_cb=lambda m: _gst.write(m))
+                _gst.update(label=T("step_prog_done"), state="complete", expanded=False)
         render_results()
         section_favorite()
 
@@ -3524,6 +3997,28 @@ def section_generate():
 # --------------------------------------------------------------------------
 # App
 # --------------------------------------------------------------------------
+
+
+def mobile_dock_html() -> str:
+    r = ss.result
+    if not r or r.get("signature") != current_signature():
+        return ""
+    n_stops = max(0, len(r.get("ordered") or []) - 1)
+    mode = ss.get("agenda_mode", "transit")
+    dur = r["driving_total"] if mode == "drive" else r["transit_total"]
+    if dur is None:
+        dur = r["transit_total"] if r["transit_total"] is not None else r["driving_total"]
+    dur_txt = fmt_dur(dur) if dur is not None else T("unavailable")
+    w = r.get("weather")
+    w_txt = f"<span>{w['icon']} {w['temp_c']}°C</span>" if w else ""
+    return (
+        "<div class='mobile-dock'>"
+        f"<div class='dock-meta'><span>📍 {safe(T('stops_short', n=n_stops))}</span>"
+        f"<span>· 🕒 {safe(dur_txt)}</span>{w_txt}</div>"
+        f"<a class='dock-btn' href='{safe(r['export_url'])}' target='_blank' rel='noopener'>"
+        f"🗺️ {safe(T('open_gmaps_short'))}</a></div>"
+    )
+
 def main():
     init_state()
     dark = is_dark()
@@ -3544,6 +4039,9 @@ def main():
     section_stops()
     section_generate()
     st.button(T("reset_session"), on_click=lambda: ss.clear(), key="reset")
+    dock = mobile_dock_html()
+    if dock:
+        st.markdown(dock, unsafe_allow_html=True)
 
 
 main()
