@@ -123,296 +123,288 @@ PACE_TARGET = {"Relaxed": "2-3", "Moderate": "3-4", "Packed": "4-5"}
 BUDGETS = ["No preference", "Budget-friendly", "Mid-range", "Premium"]
 
 # --------------------------------------------------------------------------
-# UI Localization (EN / TR)
+# UI Localization (EN / TR) - concise, scannable copy
 # --------------------------------------------------------------------------
 I18N = {
     "en": {
-        "hero_sub": "Multi-stop itineraries with timed agendas, transit fares and a drive comparison.",
-        "chip_locate": "Locate", "chip_ai": "AI recommendations", "chip_agenda": "Daily agenda",
-        "chip_compare": "Transit vs drive", "chip_world": "Worldwide", "chip_maps": "Google Maps export",
+        "hero_sub": "Smart multi-stop routes with timed agendas, transit fares & drive comparison.",
+        "chip_locate": "Locate", "chip_ai": "AI picks", "chip_agenda": "Timed agenda",
+        "chip_compare": "Transit vs drive", "chip_world": "Worldwide", "chip_maps": "Maps export",
         "step1": "Where are you starting?", "step2": "Pick your stops", "step3": "Your day & route",
         "account_btn": "Account", "sign_in_btn": "Sign in", "app_btn": "Settings",
         "account_dlg": "Account & Settings",
         "tab_account": "Account", "tab_app": "App settings", "tab_favorites": "Favorites",
         "tab_history": "History", "tab_places": "Places",
-        "synced_acc": "synced to your account", "session_only": "stored for this session only",
-        "guest_info": "You are browsing as a guest. Sign in to keep your profile, places, favorites and settings.",
-        "choose_icon": "Choose your profile icon",
-        "icons_guest_hint": "Profile icons can be personalized after you sign in.",
+        "synced_acc": "synced to your account", "session_only": "session only",
+        "guest_info": "Browsing as guest. Sign in to sync your places, favorites and settings.",
+        "choose_icon": "Profile icon",
+        "icons_guest_hint": "Sign in to customize your profile icon.",
         "default_start": "Default starting address", "default_none": "None",
-        "default_start_hint": "Used automatically when you sign in.",
+        "default_start_hint": "Loaded automatically on sign-in.",
         "save_account_prefs": "Save account preferences",
         "sign_out": "Sign out",
         "ui_lang_lbl": "Interface language", "theme_lbl": "Appearance",
         "theme_light": "Light", "theme_dark": "Dark",
         "units_lbl": "Distance units", "unit_metric": "Metric (km)", "unit_imperial": "Imperial (mi)",
         "map_lang_lbl": "Map data language",
-        "app_settings_hint": "Map data language applies to place names you search or add from now on.",
+        "app_settings_hint": "Applies to newly searched or added places.",
         "save_app_settings": "Save app settings",
         "settings_saved": "Settings saved.",
         "login_title": "Welcome to RouteGuide",
-        "login_desc": "Sign in to **keep your places and favorite routes** and use them on every device.",
+        "login_desc": "Sign in to **sync your places and favorite routes** across devices.",
         "continue_google": "Continue with Google",
-        "google_new_tab": "Google opens in a new tab. Finish signing in there and continue in that tab.",
-        "login_not_setup": "Sign-in is not set up on this deployment yet. Add the sign-in settings to the app secrets (see README: “Sign in with Google”). Open the app with ?debug=1 to see what is missing.",
+        "google_new_tab": "Google opens in a new tab; continue there after signing in.",
+        "login_not_setup": "Sign-in is not configured on this deployment.",
         "continue_guest": "Continue as guest",
-        "guest_forget": "Guests can use everything. Places and favorites are simply forgotten when the page is closed.",
-        "no_favs": "No favorites yet. Build a day, then press “Save as favorite”.",
+        "guest_forget": "Guest data is cleared when the session ends.",
+        "no_favs": "No favorites yet. Build a route and save it below.",
         "stops_from": "{n} stops · from {addr}", "load_plan": "Load & plan", "delete": "Delete",
-        "no_hist": "Routes you build appear here automatically.",
+        "no_hist": "Built routes appear here automatically.",
         "transit_short": "Transit {dur}", "drive_short": "Drive {dur}",
         "open_btn": "Open", "fav_btn": "Favorite", "clear_hist": "Clear history",
-        "no_spots": "No saved places yet. Set a start address, then use “Save place”.",
+        "no_spots": "No saved places yet.",
         "use_as_start": "Use as start",
-        "start_point": "Starting point", "tz_prefix": " · Time zone {tz}",
+        "start_point": "Starting point", "tz_prefix": " · {tz}",
         "change_btn": "Change", "save_place_btn": "Save place", "name_lbl": "Name", "save_btn": "Save",
         "tab_my_loc": "My location", "tab_saved": "Saved", "tab_search": "Search",
-        "gps_perm": "Your browser will ask for permission to use your location. We turn it into a street address for you, so you never need to type coordinates.",
+        "gps_perm": "Allow location access to resolve your street address automatically.",
         "is_this_addr": "Is this your address?", "your_addr": "Your address",
         "use_this_addr": "Use this address", "another_addr": "Another address",
-        "gps_noaddr": "We found your location but could not turn it into a street address. Please type your full street address in the Search tab.",
+        "gps_noaddr": "Could not resolve a street address. Use the Search tab.",
         "try_loc_again": "Try location again",
-        "gps_denied": "Location access is unavailable or was denied. No problem: type your full street address in the **Search** tab, or pick a saved address.",
+        "gps_denied": "Location access denied. Type your address in the **Search** tab or pick a saved spot.",
         "use_my_loc": "Use my current location",
-        "no_saved_yet": "No saved places yet. Set a start point, then use “Save place”.",
+        "no_saved_yet": "No saved places yet.",
         "choose_spot": "Choose a spot", "use_this_spot": "Use this spot",
-        "search_addr_hint": "Type your full street address. Matching addresses are suggested below.",
-        "full_street_addr": "Full street address", "addr_ph": "Street and number, district, city",
+        "full_street_addr": "Full street address", "addr_ph": "Street, number, district, city",
         "find_addr": "Find address", "type_addr_warn": "Please type your street address.",
-        "no_addr_found": "No address found. Add the street number, district and city and try again.",
+        "no_addr_found": "No address found. Include street, district and city.",
         "select_addr": "Select your address",
-        "not_right_one": "Not the right one? Add the street number, district and city, then search again.",
-        "set_start_first": "Set a starting point first. Stops can be added once it is confirmed.",
+        "set_start_first": "Set a starting point first to add stops.",
         "stops_counter": "{n}/{max} stops",
-        "limit_reached": "Limit reached: a maximum of {max} stops is allowed. Remove a stop to add another.",
+        "limit_reached": "Limit reached ({max} stops max). Remove one to add another.",
         "stay_lbl": "Stay", "best_time_lbl": "Best time", "min_unit": "{m} min",
         "up_btn": "Up", "dn_btn": "Down", "rm_btn": "Remove",
         "up_help": "Move up", "dn_help": "Move down", "rm_help": "Remove",
         "tab_ai_pick": "AI pick", "tab_daily_plan": "Daily plan",
-        "venue_lbl": "Venue name or full address", "venue_ph": "e.g. Kemeralti Bazaar, Konak, Izmir",
+        "venue_lbl": "Venue name or address", "venue_ph": "e.g. Kemeralti Bazaar, Konak, Izmir",
         "search_btn": "Search", "type_venue_warn": "Please type a venue name or address.",
         "loc_not_found": "Location not found. Try another spelling.",
-        "select_venue": "Select the intended venue", "add_itinerary": "Add to itinerary",
+        "select_venue": "Select venue", "add_itinerary": "Add to itinerary",
         "cat_lbl": "Category", "prefs_lbl": "Preferences (optional)",
-        "prefs_ph": "e.g. quiet, vegetarian, good for photos",
-        "get_ai_rec": "Get AI recommendation", "finding_place": "Finding a popular, verified place...",
-        "no_results": "No results found. Try another category or search manually.",
-        "ai_unavail": "Recommendation unavailable right now. You can still add stops with the Search tab. ({e})",
-        "pick_of": "Pick {idx} of {total} · verified on Google Maps",
-        "why_lbl": "Why:", "add_btn": "Add", "next_pick": "Next pick",
-        "no_more_picks": "No more picks for this search. Try another category or search manually.",
-        "plan_intro": "Tell me about your day. I pick the places, then build a timed agenda and the best route between them.",
+        "prefs_ph": "e.g. quiet, vegetarian, scenic",
+        "get_ai_rec": "Get AI recommendation", "finding_place": "Finding a verified place...",
+        "no_results": "No results found. Try another category.",
+        "ai_unavail": "AI recommendation unavailable right now. ({e})",
+        "pick_of": "Pick {idx} of {total} · Google Maps verified",
+        "why_badge": "AI Pick Reason", "add_btn": "Add", "next_pick": "Next pick",
+        "no_more_picks": "No more picks. Try another category or search manually.",
+        "plan_intro": "Describe your day; AI picks verified venues and builds the optimal schedule.",
         "interests_lbl": "Interests", "interests_ph": "e.g. history, street food, sea views",
         "avail_hours": "Available hours", "pace_lbl": "Pace", "budget_lbl": "Budget",
         "plan_my_day": "Plan my day", "building_plan": "Building your plan...",
-        "no_plan_res": "No results found. Try different interests or search manually.",
-        "sugg_unavail": "Suggestions unavailable right now. You can still add stops manually. ({e})",
+        "no_plan_res": "No results found. Try different interests.",
+        "sugg_unavail": "Suggestions unavailable right now. ({e})",
         "day_overview": "Day overview",
-        "sel_visit_time": "Selected visit time: ~{dur} of {h} h available (travel time not included).",
-        "add_sel_build": "Add selected and build my day",
+        "sel_visit_time": "Visit time: ~{dur} / {h} h (excl. travel)",
+        "add_sel_build": "Add selected & build my day",
         "build_start_first": "Set a starting point and add stops to build your day.",
         "need_start_warn": "Please set a starting point first.",
-        "need_stop_warn": "Add at least one stop before generating the itinerary.",
+        "need_stop_warn": "Add at least one stop first.",
         "date_lbl": "Date", "day_starts_at": "Day starts at",
-        "tz_local": "Times are local to the start location ({tz}).",
-        "tz_fail": "Note: time zone lookup failed (enable the Time Zone API). Current conditions will be used instead of your planned time.",
-        "opt_checkbox": "Optimize stop order (shortest transit, open venues, right time of day)",
-        "build_my_day": "Build my day", "calc_spinner": "Calculating legs and building your agenda...",
-        "sig_changed": "Your start point, stops, date or start time changed after the last calculation. The old agenda, route and export link are disabled: press **Build my day** again.",
+        "tz_local": "Local time ({tz}).",
+        "tz_fail": "Time zone unavailable; using current conditions.",
+        "opt_checkbox": "Optimize stop order (shortest transit, open hours, time of day)",
+        "build_my_day": "Build my day", "calc_spinner": "Calculating routes & agenda...",
+        "sig_changed": "Inputs changed. Press **Build my day** to refresh your agenda and route.",
         "tab_agenda": "Daily agenda", "tab_route_cmp": "Route & compare",
-        "travel_by": "Travel between stops by", "mode_transit": "Public transit", "mode_drive": "Driving",
-        "day_begins": "Your day begins", "end_of_day": "End of day",
-        "runs_caption": "Your day runs {start} → {end} ({dur} including travel){tz_part}",
-        "fits_hours": "Fits within your {h} h.",
-        "over_hours": "This plan takes about {dur}, more than your {h} h. Remove a stop or shorten a stay.",
-        "unknown_legs": "Travel time is unknown for leg(s) {legs}, so those legs are counted as 0 min.",
-        "stay_changed": "Changed stay times? Press **Build my day** again to refresh transit times for the new schedule (cached legs are reused).",
+        "travel_by": "Travel mode", "mode_transit": "Public transit", "mode_drive": "Driving",
+        "day_begins": "Day begins", "end_of_day": "End of day",
+        "runs_summary": "{start} → {end} · Total {dur}",
+        "fits_hours": "Fits within {h} h",
+        "over_hours": "Exceeds {h} h ({dur})",
+        "unknown_legs": "Travel time unknown for leg(s) {legs} (counted as 0 min).",
         "add_ics": "Add to calendar (.ics)",
         "opt_route_hdr": "#### Optimized route",
-        "depart_planned": "Transit and traffic times are for your planned departure (local time at the start location).",
-        "depart_past": "The planned time is in the past, so current conditions were used.",
-        "depart_unavail": "Time zone unavailable, so current conditions were used. Enable the Time Zone API for schedule-aware planning.",
+        "depart_planned": "Times reflect your planned local departure.",
+        "depart_past": "Planned time is in the past; using live conditions.",
+        "depart_unavail": "Time zone unavailable; using live conditions.",
         "start_badge": "**Start** · {name}", "stop_n": "Stop {i} · {name}",
         "total_travel_hdr": "#### Total travel time", "faster_badge": "Faster", "unavailable": "unavailable",
-        "faster_note": "{winner} is {dur} faster for the same stop order. Driving cost is not calculated.",
-        "transit_unavail": "Total transit duration is unavailable: no transit route found for leg(s) {legs}. Replace or remove that stop.",
-        "drive_unavail": "Driving duration is unavailable right now{err}. Your transit results are kept.",
+        "faster_note": "{winner} is {dur} faster for this stop order.",
+        "transit_unavail": "Total transit unavailable: no route for leg(s) {legs}.",
+        "drive_unavail": "Driving duration unavailable{err}.",
         "est_fare_hdr": "Estimated public transit fare", "fare_unavail": "fare not available",
-        "fare_incomplete": "incomplete: fare not available for leg(s) {legs}",
-        "fare_disclaimer": "Fares are estimates returned by the Google Maps APIs. Actual fares may vary according to real-time municipal updates or ticket types.",
+        "fare_incomplete": "missing fare for leg(s) {legs}",
+        "fare_disclaimer": "Fares are Google Maps API estimates and may vary by ticket type.",
         "leg_by_leg": "#### Leg by leg",
-        "open_leg_maps": "Open this leg in Google Maps (transit)",
+        "open_leg_maps": "Open leg in Google Maps (transit)",
         "export_hdr": "#### Export", "open_gmaps": "Open in Google Maps",
-        "gmaps_note": "Google Maps does not support intermediate stops in transit mode, so the full route opens in driving mode with every stop in the optimized order. Use the per-leg links above for transit directions.",
-        "copy_link": "Copy link", "calc_in": "Calculated in {sec:.1f} s (target: under 3 s; cached legs are reused).",
-        "refresh_live": "Refresh live data", "refresh_help": "Clears cached legs so the next calculation is fresh.",
+        "gmaps_note": "Opens full multi-stop route in driving mode (use leg links above for transit).",
+        "copy_link": "Copy link", "calc_in": "Calculated in {sec:.1f} s",
+        "refresh_live": "Refresh live data", "refresh_help": "Clears cached legs for fresh times.",
         "save_this_plan": "##### Save this plan", "fav_name_lbl": "Favorite name", "save_as_fav": "Save as favorite",
-        "footer_note": "Guests: nothing is stored after you close or reset the app. Signed-in users: only places, favorites and settings are saved.",
         "reset_session": "Reset session",
-        "maps_key_missing": "GOOGLE_MAPS_API_KEY is missing. Add it to Streamlit secrets (see README.md) and reload.",
-        "gemini_missing": "Note: GEMINI_API_KEY is not set: AI recommendations are unavailable, manual search and routing still work.",
+        "maps_key_missing": "GOOGLE_MAPS_API_KEY is missing. Add it to Streamlit secrets and reload.",
+        "gemini_missing": "GEMINI_API_KEY is not set: AI picks are disabled, manual search still works.",
         "retry_sync": "Retry loading my data",
         "msg_set_start_before": "Set a starting point before adding stops.",
-        "msg_limit_stops": "Limit reached: a maximum of {max} stops is allowed. Remove a stop to add another.",
+        "msg_limit_stops": "Limit reached ({max} stops max). Remove one first.",
         "msg_already_stop": "“{name}” is already in your itinerary.",
         "msg_added_stop": "Added “{name}”.",
         "msg_removed_stop": "Removed “{name}”.",
-        "msg_sel_one_venue": "Select at least one venue to add.",
-        "msg_blocked_venues": "Added {added} of {total} selected venues. The limit is {max} stops (or a venue was already in your list).",
-        "msg_built_venues": "Added {added} venue(s). Your day is being built below.",
-        "msg_no_problem_search": "No problem. Type your full street address in the Search tab.",
+        "msg_sel_one_venue": "Select at least one venue.",
+        "msg_blocked_venues": "Added {added}/{total} venues (limit is {max} stops).",
+        "msg_built_venues": "Added {added} venue(s). Building your day below.",
+        "msg_no_problem_search": "Type your street address in the Search tab.",
         "msg_type_place_name": "Please type a name for this place.",
-        "msg_spot_limit": "You can save up to {max} places. Delete one first.",
-        "msg_saved_where": "Saved “{name}” {where}.",
-        "where_account": "to your account", "where_session": "for this session only",
+        "msg_spot_limit": "Max {max} saved places reached. Delete one first.",
+        "msg_saved_where": "Saved “{name}” ({where}).",
+        "where_account": "synced", "where_session": "session only",
         "msg_type_fav": "Please type a name for this favorite.",
-        "msg_fav_limit": "You can keep up to {max} favorites. Delete one first.",
+        "msg_fav_limit": "Max {max} favorites reached. Delete one first.",
         "msg_loaded": "Loaded “{name}”.",
-        "msg_hist_to_fav": "“{name}” was added to your favorites.",
+        "msg_hist_to_fav": "Added “{name}” to favorites.",
     },
     "tr": {
-        "hero_sub": "Zamanlanmış günlük program, toplu taşıma ücretleri ve araç sürüş karşılaştırmasıyla çok duraklı rotalar.",
-        "chip_locate": "Konum bul", "chip_ai": "Yapay zekâ önerileri", "chip_agenda": "Günlük program",
-        "chip_compare": "Toplu taşıma vs Araç", "chip_world": "Dünya genelinde", "chip_maps": "Google Haritalar aktarımı",
+        "hero_sub": "Zamanlanmış günlük program, toplu taşıma ücretleri ve araç karşılaştırmalı akıllı rotalar.",
+        "chip_locate": "Konum bul", "chip_ai": "YZ önerileri", "chip_agenda": "Saatli program",
+        "chip_compare": "Taşıma vs Araç", "chip_world": "Dünya genelinde", "chip_maps": "Haritalar aktarımı",
         "step1": "Nereden başlıyorsunuz?", "step2": "Duraklarınızı seçin", "step3": "Gününüz ve rotanız",
         "account_btn": "Hesap", "sign_in_btn": "Giriş yap", "app_btn": "Ayarlar",
         "account_dlg": "Hesap ve Ayarlar",
         "tab_account": "Hesap", "tab_app": "Uygulama ayarları", "tab_favorites": "Favoriler",
         "tab_history": "Geçmiş", "tab_places": "Yerler",
-        "synced_acc": "hesabınızla senkronize", "session_only": "yalnızca bu oturumda saklanır",
-        "guest_info": "Misafir olarak geziniyorsunuz. Profilinizi, yerlerinizi, favorilerinizi ve ayarlarınızı kalıcı tutmak için giriş yapın.",
-        "choose_icon": "Profil ikonunuzu seçin",
-        "icons_guest_hint": "Profil ikonlarını giriş yaptıktan sonra kişiselleştirebilirsiniz.",
+        "synced_acc": "hesabınızla senkronize", "session_only": "yalnızca bu oturumda",
+        "guest_info": "Misafir olarak geziniyorsunuz. Yerlerinizi, favorilerinizi ve ayarlarınızı saklamak için giriş yapın.",
+        "choose_icon": "Profil ikonu",
+        "icons_guest_hint": "Profil ikonunu giriş yaptıktan sonra özelleştirebilirsiniz.",
         "default_start": "Varsayılan başlangıç adresi", "default_none": "Yok",
-        "default_start_hint": "Giriş yaptığınızda otomatik olarak seçilir.",
+        "default_start_hint": "Giriş yaptığınızda otomatik seçilir.",
         "save_account_prefs": "Hesap tercihlerini kaydet",
         "sign_out": "Çıkış yap",
         "ui_lang_lbl": "Arayüz dili", "theme_lbl": "Görünüm teması",
         "theme_light": "Aydınlık", "theme_dark": "Karanlık",
         "units_lbl": "Mesafe birimi", "unit_metric": "Metrik (km)", "unit_imperial": "İmperyal (mil)",
         "map_lang_lbl": "Harita verisi dili",
-        "app_settings_hint": "Harita verisi dili bundan sonra arayacağınız veya ekleyeceğiniz yer adları için geçerlidir.",
+        "app_settings_hint": "Bundan sonra aranan veya eklenen yer adları için geçerlidir.",
         "save_app_settings": "Uygulama ayarlarını kaydet",
         "settings_saved": "Ayarlar kaydedildi.",
         "login_title": "RouteGuide'a Hoş Geldiniz",
-        "login_desc": "**Yerlerinizi ve favori rotalarınızı saklamak** ve tüm cihazlarınızdan erişmek için giriş yapın.",
+        "login_desc": "**Yerlerinizi ve favori rotalarınızı** tüm cihazlarınızda saklamak için giriş yapın.",
         "continue_google": "Google ile devam et",
-        "google_new_tab": "Google yeni sekmede açılır. Girişi orada tamamlayıp o sekmeden devam edin.",
-        "login_not_setup": "Bu dağıtımda Google ile giriş henüz yapılandırılmamış. Uygulama gizli anahtarlarına giriş ayarlarını ekleyin.",
+        "google_new_tab": "Google yeni sekmede açılır; giriş sonrası oradan devam edin.",
+        "login_not_setup": "Bu dağıtımda Google ile giriş yapılandırılmamış.",
         "continue_guest": "Misafir olarak devam et",
-        "guest_forget": "Misafirler tüm özellikleri kullanabilir. Sayfa kapatıldığında yerler ve favoriler silinir.",
-        "no_favs": "Henüz favori yok. Bir gün planlayın ve “Favori olarak kaydet”e basın.",
-        "stops_from": "{n} durak · {addr} başlangıçlı", "load_plan": "Yükle ve planla", "delete": "Sil",
-        "no_hist": "Oluşturduğunuz rotalar burada otomatik olarak görünür.",
+        "guest_forget": "Oturum kapatıldığında misafir verileri silinir.",
+        "no_favs": "Henüz favori yok. Bir rota oluşturup aşağıdan kaydedebilirsiniz.",
+        "stops_from": "{n} durak · {addr}", "load_plan": "Yükle ve planla", "delete": "Sil",
+        "no_hist": "Oluşturduğunuz rotalar burada otomatik görünür.",
         "transit_short": "Toplu taşıma {dur}", "drive_short": "Araç {dur}",
         "open_btn": "Aç", "fav_btn": "Favorile", "clear_hist": "Geçmişi temizle",
-        "no_spots": "Henüz kayıtlı yer yok. Bir başlangıç adresi seçip “Yeri kaydet”i kullanın.",
+        "no_spots": "Henüz kayıtlı yer yok.",
         "use_as_start": "Başlangıç yap",
-        "start_point": "Başlangıç noktası", "tz_prefix": " · Saat dilimi {tz}",
+        "start_point": "Başlangıç noktası", "tz_prefix": " · {tz}",
         "change_btn": "Değiştir", "save_place_btn": "Yeri kaydet", "name_lbl": "Ad", "save_btn": "Kaydet",
         "tab_my_loc": "Konumum", "tab_saved": "Kayıtlılar", "tab_search": "Ara",
-        "gps_perm": "Tarayıcınız konum izni isteyecektir. Koordinat yazmanıza gerek kalmaması için bunu sokak adresine dönüştürüyoruz.",
+        "gps_perm": "Konum izni verin; koordinat yerine doğrudan sokak adresinizi bulalım.",
         "is_this_addr": "Adresiniz bu mu?", "your_addr": "Adresiniz",
         "use_this_addr": "Bu adresi kullan", "another_addr": "Başka bir adres",
-        "gps_noaddr": "Konumunuz bulundu ancak sokak adresine dönüştürülemedi. Lütfen Ara sekmesine tam adresinizi yazın.",
+        "gps_noaddr": "Sokak adresi çözümlenemedi. Lütfen Ara sekmesini kullanın.",
         "try_loc_again": "Konumu tekrar dene",
-        "gps_denied": "Konum erişimi kullanılamıyor veya reddedildi. Sorun değil: **Ara** sekmesine adresinizi yazın veya kayıtlı bir yer seçin.",
+        "gps_denied": "Konum izni reddedildi. **Ara** sekmesine adres yazabilir veya kayıtlı yer seçebilirsiniz.",
         "use_my_loc": "Mevcut konumumu kullan",
-        "no_saved_yet": "Henüz kayıtlı yer yok. Bir başlangıç noktası belirleyip “Yeri kaydet”i kullanın.",
+        "no_saved_yet": "Henüz kayıtlı yer yok.",
         "choose_spot": "Bir nokta seçin", "use_this_spot": "Bu noktayı kullan",
-        "search_addr_hint": "Tam sokak adresinizi yazın. Eşleşen adresler aşağıda önerilir.",
-        "full_street_addr": "Tam sokak adresi", "addr_ph": "Cadde/sokak ve no, ilçe, şehir",
+        "full_street_addr": "Tam sokak adresi", "addr_ph": "Cadde/sokak, no, ilçe, şehir",
         "find_addr": "Adresi bul", "type_addr_warn": "Lütfen sokak adresinizi yazın.",
-        "no_addr_found": "Adres bulunamadı. Kapı numarası, ilçe ve şehir ekleyip tekrar deneyin.",
+        "no_addr_found": "Adres bulunamadı. Sokak no, ilçe ve şehir ekleyip deneyin.",
         "select_addr": "Adresinizi seçin",
-        "not_right_one": "Doğru adres değil mi? Kapı numarası, ilçe ve şehir ekleyip yeniden arayın.",
-        "set_start_first": "Önce bir başlangıç noktası belirleyin. Onaylandıktan sonra durak ekleyebilirsiniz.",
+        "set_start_first": "Durak eklemek için önce başlangıç noktası belirleyin.",
         "stops_counter": "{n}/{max} durak",
-        "limit_reached": "Sınıra ulaşıldı: en fazla {max} durak eklenebilir. Yeni durak eklemek için birini kaldırın.",
+        "limit_reached": "Durak sınırına ulaşıldı ({max}). Eklemek için birini kaldırın.",
         "stay_lbl": "Kalış süresi", "best_time_lbl": "En uygun zaman", "min_unit": "{m} dk",
         "up_btn": "Yukarı", "dn_btn": "Aşağı", "rm_btn": "Kaldır",
         "up_help": "Yukarı taşı", "dn_help": "Aşağı taşı", "rm_help": "Kaldır",
         "tab_ai_pick": "YZ önerisi", "tab_daily_plan": "Günlük plan",
-        "venue_lbl": "Mekân adı veya tam adres", "venue_ph": "örn. Kemeraltı Çarşısı, Konak, İzmir",
+        "venue_lbl": "Mekân adı veya adres", "venue_ph": "örn. Kemeraltı Çarşısı, Konak, İzmir",
         "search_btn": "Ara", "type_venue_warn": "Lütfen bir mekân adı veya adres yazın.",
         "loc_not_found": "Konum bulunamadı. Farklı bir yazım deneyin.",
-        "select_venue": "İlgili mekânı seçin", "add_itinerary": "Rotaya ekle",
+        "select_venue": "Mekânı seçin", "add_itinerary": "Rotaya ekle",
         "cat_lbl": "Kategori", "prefs_lbl": "Tercihler (isteğe bağlı)",
-        "prefs_ph": "örn. sakin, vejetaryen, fotoğraf için ideal",
-        "get_ai_rec": "YZ önerisi al", "finding_place": "Popüler ve doğrulanmış bir mekân aranıyor...",
-        "no_results": "Sonuç bulunamadı. Başka bir kategori deneyin veya elle arayın.",
-        "ai_unavail": "Öneri şu anda kullanılamıyor. Ara sekmesinden durak eklemeye devam edebilirsiniz. ({e})",
-        "pick_of": "Öneri {idx} / {total} · Google Haritalar'da doğrulandı",
-        "why_lbl": "Neden:", "add_btn": "Ekle", "next_pick": "Sonraki öneri",
-        "no_more_picks": "Bu arama için başka öneri kalmadı. Başka bir kategori deneyin veya elle arayın.",
-        "plan_intro": "Gününüzden bahsedin. Mekânları seçip aralarındaki en iyi rotayı ve saatli programı oluşturayım.",
+        "prefs_ph": "örn. sakin, vejetaryen, manzaralı",
+        "get_ai_rec": "YZ önerisi al", "finding_place": "Doğrulanmış mekân aranıyor...",
+        "no_results": "Sonuç bulunamadı. Başka bir kategori deneyin.",
+        "ai_unavail": "YZ önerisi şu anda kullanılamıyor. ({e})",
+        "pick_of": "Öneri {idx} / {total} · Google Haritalar onaylı",
+        "why_badge": "YZ Seçim Nedeni", "add_btn": "Ekle", "next_pick": "Sonraki öneri",
+        "no_more_picks": "Başka öneri kalmadı. Kategori değiştirin veya elle arayın.",
+        "plan_intro": "Gününüzü tarif edin; YZ doğrulanmış mekânları seçip ideal programı kursun.",
         "interests_lbl": "İlgi alanları", "interests_ph": "örn. tarih, sokak lezzetleri, deniz manzarası",
         "avail_hours": "Uygun saat", "pace_lbl": "Tempo", "budget_lbl": "Bütçe",
         "plan_my_day": "Günümü planla", "building_plan": "Planınız hazırlanıyor...",
-        "no_plan_res": "Sonuç bulunamadı. Farklı ilgi alanları deneyin veya elle arayın.",
-        "sugg_unavail": "Öneriler şu anda kullanılamıyor. Durakları elle ekleyebilirsiniz. ({e})",
+        "no_plan_res": "Sonuç bulunamadı. Farklı ilgi alanları deneyin.",
+        "sugg_unavail": "Öneriler şu anda kullanılamıyor. ({e})",
         "day_overview": "Gün özeti",
-        "sel_visit_time": "Seçilen ziyaret süresi: mevcut {h} saatin yaklaşık {dur} kadarı (ulaşım süresi hariç).",
+        "sel_visit_time": "Ziyaret süresi: ~{dur} / {h} sa (ulaşım hariç)",
         "add_sel_build": "Seçilenleri ekle ve günümü oluştur",
-        "build_start_first": "Gününüzü oluşturmak için bir başlangıç noktası belirleyin ve duraklar ekleyin.",
+        "build_start_first": "Gününüzü oluşturmak için başlangıç noktası ve duraklar ekleyin.",
         "need_start_warn": "Lütfen önce bir başlangıç noktası belirleyin.",
-        "need_stop_warn": "Rotayı oluşturmadan önce en az bir durak ekleyin.",
+        "need_stop_warn": "Önce en az bir durak ekleyin.",
         "date_lbl": "Tarih", "day_starts_at": "Başlangıç saati",
-        "tz_local": "Saatler başlangıç konumunun yerel saatine göredir ({tz}).",
-        "tz_fail": "Not: saat dilimi sorgulanamadı (Time Zone API'yi etkinleştirin). Planlanan saat yerine mevcut koşullar kullanılacak.",
-        "opt_checkbox": "Durak sırasını optimize et (en kısa toplu taşıma, açık mekânlar, uygun saat)",
-        "build_my_day": "Günümü oluştur", "calc_spinner": "Rotalar hesaplanıyor ve programınız hazırlanıyor...",
-        "sig_changed": "Son hesaplamadan sonra başlangıç noktası, duraklar, tarih veya saat değişti. Eski program, rota ve aktarım bağlantısı devre dışı: tekrar **Günümü oluştur**'a basın.",
+        "tz_local": "Yerel saat ({tz}).",
+        "tz_fail": "Saat dilimi alınamadı; mevcut koşullar kullanılıyor.",
+        "opt_checkbox": "Durak sırasını optimize et (en kısa taşıma, açık saatler, uygun zaman)",
+        "build_my_day": "Günümü oluştur", "calc_spinner": "Rotalar ve program hesaplanıyor...",
+        "sig_changed": "Bilgiler değişti. Güncel program için **Günümü oluştur**'a basın.",
         "tab_agenda": "Günlük program", "tab_route_cmp": "Rota ve karşılaştır",
-        "travel_by": "Duraklar arası ulaşım", "mode_transit": "Toplu taşıma", "mode_drive": "Araç",
+        "travel_by": "Ulaşım modu", "mode_transit": "Toplu taşıma", "mode_drive": "Araç",
         "day_begins": "Gününüz başlıyor", "end_of_day": "Günün sonu",
-        "runs_caption": "Programınız {start} → {end} arası ({dur}, ulaşım dahil){tz_part}",
-        "fits_hours": "Belirlediğiniz {h} saat içine sığıyor.",
-        "over_hours": "Bu plan yaklaşık {dur} sürüyor; belirlediğiniz {h} saatten uzun. Bir durağı çıkarın veya kalış süresini kısaltın.",
-        "unknown_legs": "{legs}. etap(lar) için ulaşım süresi bilinmiyor; bu etaplar 0 dk olarak sayıldı.",
-        "stay_changed": "Kalış sürelerini değiştirdiniz mi? Yeni program için **Günümü oluştur**'a tekrar basın (önbellekteki etaplar yeniden kullanılır).",
+        "runs_summary": "{start} → {end} · Toplam {dur}",
+        "fits_hours": "{h} sa içine sığıyor",
+        "over_hours": "{h} saati aşıyor ({dur})",
+        "unknown_legs": "{legs}. etap(lar) için süre bilinmiyor (0 dk sayıldı).",
         "add_ics": "Takvime ekle (.ics)",
         "opt_route_hdr": "#### Optimize edilmiş rota",
-        "depart_planned": "Toplu taşıma ve trafik süreleri planlanan kalkış saatinize göredir (başlangıç konumunun yerel saati).",
-        "depart_past": "Planlanan saat geçmişte kaldığı için mevcut koşullar kullanıldı.",
-        "depart_unavail": "Saat dilimi alınamadığı için mevcut koşullar kullanıldı. Saatli planlama için Time Zone API'yi etkinleştirin.",
+        "depart_planned": "Süreler planlanan yerel kalkış saatinize göredir.",
+        "depart_past": "Planlanan saat geçmişte; canlı koşullar kullanıldı.",
+        "depart_unavail": "Saat dilimi alınamadı; canlı koşullar kullanıldı.",
         "start_badge": "**Başlangıç** · {name}", "stop_n": "Durak {i} · {name}",
         "total_travel_hdr": "#### Toplam ulaşım süresi", "faster_badge": "Daha hızlı", "unavailable": "kullanılamıyor",
-        "faster_note": "Aynı durak sırası için {winner} {dur} daha hızlı. Araç yakıt maliyeti hesaplanmaz.",
-        "transit_unavail": "Toplam toplu taşıma süresi hesaplanamıyor: {legs}. etap(lar) için toplu taşıma rotası bulunamadı. İlgili durağı değiştirin veya kaldırın.",
-        "drive_unavail": "Araç sürüş süresi şu anda kullanılamıyor{err}. Toplu taşıma sonuçlarınız korundu.",
+        "faster_note": "Bu sıra için {winner} {dur} daha hızlı.",
+        "transit_unavail": "Toplam toplu taşıma hesaplanamadı: {legs}. etap(lar) için rota yok.",
+        "drive_unavail": "Araç sürüş süresi şu anda kullanılamıyor{err}.",
         "est_fare_hdr": "Tahmini toplu taşıma ücreti", "fare_unavail": "ücret bilgisi yok",
-        "fare_incomplete": "eksik: {legs}. etap(lar) için ücret bilgisi bulunamadı",
-        "fare_disclaimer": "Ücretler Google Haritalar API'leri tarafından döndürülen tahminlerdir. Gerçek ücretler güncel belediye tarifelerine veya bilet türüne göre değişebilir.",
+        "fare_incomplete": "{legs}. etap(lar) için ücret eksik",
+        "fare_disclaimer": "Ücretler Google Haritalar API tahminleridir; bilet türüne göre değişebilir.",
         "leg_by_leg": "#### Etap etap detaylar",
         "open_leg_maps": "Bu etabı Google Haritalar'da aç (toplu taşıma)",
         "export_hdr": "#### Dışa aktar", "open_gmaps": "Google Haritalar'da aç",
-        "gmaps_note": "Google Haritalar toplu taşıma modunda ara durakları desteklemediği için tam rota, optimize edilmiş sırayla sürüş modunda açılır. Toplu taşıma yol tarifi için yukarıdaki etap bağlantılarını kullanın.",
-        "copy_link": "Bağlantıyı kopyala", "calc_in": "{sec:.1f} sn içinde hesaplandı (hedef: 3 sn altı; önbellekteki etaplar yeniden kullanılır).",
-        "refresh_live": "Canlı verileri yenile", "refresh_help": "Önbellekteki etapları temizler, sonraki hesaplama güncel verilerle yapılır.",
+        "gmaps_note": "Tam rota araç modunda açılır (toplu taşıma için yukarıdaki etap bağlantılarını kullanın).",
+        "copy_link": "Bağlantıyı kopyala", "calc_in": "{sec:.1f} sn içinde hesaplandı",
+        "refresh_live": "Canlı verileri yenile", "refresh_help": "Önbelleği temizleyip güncel veri alır.",
         "save_this_plan": "##### Bu planı kaydet", "fav_name_lbl": "Favori adı", "save_as_fav": "Favori olarak kaydet",
-        "footer_note": "Misafirler: uygulama kapatıldığında veya sıfırlandığında hiçbir veri saklanmaz. Giriş yapanlar: yalnızca yerler, favoriler ve ayarlar kaydedilir.",
         "reset_session": "Oturumu sıfırla",
-        "maps_key_missing": "GOOGLE_MAPS_API_KEY eksik. Streamlit secrets içine ekleyin ve sayfayı yenileyin.",
-        "gemini_missing": "Not: GEMINI_API_KEY ayarlı değil: YZ önerileri kullanılamaz, elle arama ve rota planlama çalışmaya devam eder.",
-        "retry_sync": "Verilerimi tekrar yüklemeyi dene",
-        "msg_set_start_before": "Durak eklemeden önce bir başlangıç noktası belirleyin.",
-        "msg_limit_stops": "Sınıra ulaşıldı: en fazla {max} durak eklenebilir. Yeni durak eklemek için birini kaldırın.",
+        "maps_key_missing": "GOOGLE_MAPS_API_KEY eksik. Streamlit secrets içine ekleyip yenileyin.",
+        "gemini_missing": "GEMINI_API_KEY ayarlı değil: YZ önerileri kapalı, elle arama ve rota çalışır.",
+        "retry_sync": "Verilerimi tekrar yükle",
+        "msg_set_start_before": "Durak eklemeden önce başlangıç noktası belirleyin.",
+        "msg_limit_stops": "Durak sınırına ulaşıldı ({max}). Önce birini kaldırın.",
         "msg_already_stop": "“{name}” zaten rotanızda mevcut.",
         "msg_added_stop": "“{name}” eklendi.",
         "msg_removed_stop": "“{name}” kaldırıldı.",
-        "msg_sel_one_venue": "Eklemek için en az bir mekân seçin.",
-        "msg_blocked_venues": "Seçilen {total} mekândan {added} tanesi eklendi. Sınır {max} duraktır (veya mekân zaten listenizdeydi).",
-        "msg_built_venues": "{added} mekân eklendi. Gününüz aşağıda oluşturuluyor.",
-        "msg_no_problem_search": "Sorun değil. Ara sekmesine tam sokak adresinizi yazın.",
+        "msg_sel_one_venue": "En az bir mekân seçin.",
+        "msg_blocked_venues": "{added}/{total} mekân eklendi (sınır {max} durak).",
+        "msg_built_venues": "{added} mekân eklendi. Gününüz aşağıda hazırlanıyor.",
+        "msg_no_problem_search": "Ara sekmesine tam sokak adresinizi yazabilirsiniz.",
         "msg_type_place_name": "Lütfen bu yer için bir ad yazın.",
-        "msg_spot_limit": "En fazla {max} yer kaydedebilirsiniz. Önce birini silin.",
-        "msg_saved_where": "“{name}” {where} kaydedildi.",
-        "where_account": "hesabınıza", "where_session": "yalnızca bu oturum için",
+        "msg_spot_limit": "En fazla {max} yer kaydedilebilir. Önce birini silin.",
+        "msg_saved_where": "“{name}” kaydedildi ({where}).",
+        "where_account": "senkronize", "where_session": "oturumluk",
         "msg_type_fav": "Lütfen bu favori için bir ad yazın.",
-        "msg_fav_limit": "En fazla {max} favori saklayabilirsiniz. Önce birini silin.",
+        "msg_fav_limit": "En fazla {max} favori saklanabilir. Önce birini silin.",
         "msg_loaded": "“{name}” yüklendi.",
-        "msg_hist_to_fav": "“{name}” favorilerinize eklendi.",
+        "msg_hist_to_fav": "“{name}” favorilere eklendi.",
     },
 }
 
@@ -529,13 +521,15 @@ AUTH_ENABLED = CUSTOM_AUTH or (AUTH_MODE != "custom" and hasattr(st, "login") an
 
 
 # --------------------------------------------------------------------------
-# Styling & Watermark Background (Light / Dark mode, full-page tiled pattern)
+# Styling & Creative Panoramic Watermark (Light / Dark mode, Frosted Panels)
 # --------------------------------------------------------------------------
 def build_css(dark: bool) -> str:
     if dark:
         vars_css = """
         :root {
           --rg-bg: #0b1120;
+          --rg-panel: rgba(15, 23, 42, 0.91);
+          --rg-panel-bd: rgba(56, 189, 248, 0.16);
           --rg-surface: #131c31;
           --rg-surface-2: #1b263f;
           --rg-text: #e2e8f0;
@@ -543,16 +537,37 @@ def build_css(dark: bool) -> str:
           --rg-border: #2a3958;
           --rg-accent: #60a5fa;
           --rg-accent-2: #22d3ee;
-          --rg-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+          --rg-shadow: 0 6px 20px rgba(0, 0, 0, .42);
           --rg-pip-off: #26344f;
-          --rg-topbar-btn-bg: #162038;
+          --rg-topbar-btn-bg: rgba(22, 32, 56, 0.92);
           --rg-topbar-btn-fg: #93c5fd;
           --rg-topbar-btn-bd: #3b82f6;
+          --rg-why-bg: rgba(96, 165, 250, 0.12);
+          --rg-why-bd: rgba(96, 165, 250, 0.34);
+          --rg-why-fg: #dbeafe;
           --rg-hero-bg: radial-gradient(circle at 88% 10%, rgba(56,189,248,.22), transparent 45%),
                         linear-gradient(120deg, #0f172a 0%, #1e3a8a 55%, #0e7490 100%);
         }
         """
         dark_overrides = """
+        .stApp, .stApp p, .stApp span, .stApp label, .stApp li,
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5,
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] li,
+        [data-testid="stMarkdownContainer"] span {
+          color: var(--rg-text);
+        }
+        [data-testid="stRadio"] label,
+        [data-testid="stRadio"] label p,
+        [data-testid="stRadio"] div[role="radiogroup"] label,
+        [data-testid="stRadio"] div[role="radiogroup"] p,
+        [data-baseweb="radio"] div,
+        [data-baseweb="radio"] p,
+        [data-testid="stCheckbox"] label,
+        [data-testid="stCheckbox"] label p,
+        [data-testid="stWidgetLabel"] p {
+          color: var(--rg-text) !important;
+        }
         [data-testid="stDialog"] [role="dialog"],
         [data-testid="stModal"] [role="dialog"] {
           background: var(--rg-surface) !important;
@@ -562,28 +577,29 @@ def build_css(dark: bool) -> str:
         [data-testid="stDialog"] label, [data-testid="stDialog"] p,
         [data-testid="stDialog"] h1, [data-testid="stDialog"] h2,
         [data-testid="stDialog"] h3, [data-testid="stDialog"] span {
-          color: var(--rg-text);
+          color: var(--rg-text) !important;
         }
         input, textarea,
         [data-baseweb="input"] > div,
         [data-baseweb="base-input"] > div,
-        [data-baseweb="select"] > div {
+        [data-baseweb="select"] > div,
+        [data-baseweb="select"] span {
           background-color: var(--rg-surface-2) !important;
           color: var(--rg-text) !important;
           border-color: var(--rg-border) !important;
         }
         input::placeholder, textarea::placeholder { color: var(--rg-muted) !important; opacity: 1 !important; }
-        [data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"] {
+        [data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"], [role="option"] {
           background-color: var(--rg-surface-2) !important;
           color: var(--rg-text) !important;
           border-color: var(--rg-border) !important;
         }
         [role="option"]:hover, [aria-selected="true"] {
-          background-color: rgba(59, 130, 246, .22) !important;
+          background-color: rgba(59, 130, 246, .24) !important;
         }
         [data-testid="stVerticalBlockBorderWrapper"] {
           border-color: var(--rg-border) !important;
-          background: rgba(19, 28, 49, .55) !important;
+          background: rgba(19, 28, 49, .80) !important;
         }
         [data-testid="stExpander"] {
           background: var(--rg-surface) !important;
@@ -592,7 +608,15 @@ def build_css(dark: bool) -> str:
         [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {
           color: var(--rg-text) !important;
         }
-        [data-testid="stCaptionContainer"], .stCaption { color: var(--rg-muted) !important; }
+        [data-testid="stAlert"] {
+          background-color: rgba(30, 41, 59, 0.85) !important;
+          color: var(--rg-text) !important;
+          border-color: var(--rg-border) !important;
+        }
+        [data-testid="stAlert"] p { color: var(--rg-text) !important; }
+        [data-testid="stCaptionContainer"], .stCaption, [data-testid="stCaptionContainer"] p {
+          color: var(--rg-muted) !important;
+        }
         [data-testid="stDivider"], hr { border-color: var(--rg-border) !important; }
         button[data-baseweb="tab"] { color: var(--rg-muted) !important; }
         button[data-baseweb="tab"][aria-selected="true"] { color: var(--rg-accent) !important; }
@@ -605,7 +629,7 @@ def build_css(dark: bool) -> str:
         }
         [data-testid^="stBaseButton-secondary"]:hover,
         [data-testid="stBaseButton-secondaryFormSubmit"]:hover {
-          background: rgba(59, 130, 246, .18) !important;
+          background: rgba(59, 130, 246, .20) !important;
           border-color: var(--rg-accent) !important;
         }
         [data-testid="stPopover"] > div { background: var(--rg-surface) !important; color: var(--rg-text) !important; }
@@ -613,7 +637,9 @@ def build_css(dark: bool) -> str:
     else:
         vars_css = """
         :root {
-          --rg-bg: #ffffff;
+          --rg-bg: #f6f8fc;
+          --rg-panel: rgba(255, 255, 255, 0.92);
+          --rg-panel-bd: rgba(203, 213, 225, 0.72);
           --rg-surface: #ffffff;
           --rg-surface-2: #f8fafc;
           --rg-text: #15233b;
@@ -621,11 +647,14 @@ def build_css(dark: bool) -> str:
           --rg-border: #e1e8f5;
           --rg-accent: #2f5bea;
           --rg-accent-2: #0ea5c6;
-          --rg-shadow: 0 1px 3px rgba(16, 42, 76, .06);
+          --rg-shadow: 0 4px 16px rgba(16, 42, 76, .06);
           --rg-pip-off: #e3e9f4;
-          --rg-topbar-btn-bg: #ffffff;
+          --rg-topbar-btn-bg: rgba(255, 255, 255, 0.94);
           --rg-topbar-btn-fg: #2f5bea;
           --rg-topbar-btn-bd: #2f5bea;
+          --rg-why-bg: linear-gradient(90deg, rgba(47,91,234,.08), rgba(14,165,198,.07));
+          --rg-why-bd: rgba(47, 91, 234, 0.24);
+          --rg-why-fg: #1e3a8a;
           --rg-hero-bg: radial-gradient(circle at 88% 10%, rgba(255,255,255,.24), transparent 42%),
                         linear-gradient(120deg, #1e3a8a 0%, #2f5bea 52%, #0ea5c6 100%);
         }
@@ -641,30 +670,45 @@ def build_css(dark: bool) -> str:
 .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5 {{
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }}
-.block-container {{ padding: 4.2rem .9rem 4rem !important; max-width: 760px; }}
+.block-container {{ padding: 4.1rem .9rem 3.5rem !important; max-width: 760px; }}
+/* frosted-glass section cards so foreground text is always crisp over the map watermark */
+.st-key-sec_start, .st-key-sec_stops, .st-key-sec_gen {{
+  background: var(--rg-panel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--rg-panel-bd);
+  border-radius: 18px;
+  padding: 1.05rem 1.15rem 1.15rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--rg-shadow);
+}}
+@media(max-width:640px) {{
+  .st-key-sec_start, .st-key-sec_stops, .st-key-sec_gen {{ padding: .85rem .8rem .95rem; border-radius: 14px; }}
+}}
 /* hero */
 .hero {{
-  position: relative; overflow: hidden; border-radius: 16px; padding: 1.2rem 1.3rem 1rem;
-  color: #fff; margin-bottom: 1.1rem; background: var(--rg-hero-bg);
+  position: relative; overflow: hidden; border-radius: 18px; padding: 1.2rem 1.3rem 1rem;
+  color: #fff; margin-bottom: 1rem; background: var(--rg-hero-bg);
   box-shadow: 0 10px 26px rgba(47, 91, 234, .22);
 }}
 .hero .brand {{ display: flex; align-items: center; gap: .8rem; margin-bottom: .75rem; }}
 .hero .brand img {{ flex: none; width: 46px; height: 46px; }}
 .hero .t {{ font-size: 1.8rem; font-weight: 500; letter-spacing: -.6px; line-height: 1.1; }}
 .hero .t b {{ font-weight: 800; }}
-.hero .s {{ opacity: .93; font-size: .92rem; margin-top: .2rem; }}
+.hero .s {{ opacity: .94; font-size: .92rem; margin-top: .2rem; color: #fff !important; }}
 .hero .chips span {{
   display: inline-block; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.38);
   border-radius: 999px; padding: .1rem .65rem; margin: 0 .35rem .35rem 0; font-size: .74rem; font-weight: 600;
+  color: #fff !important;
 }}
 /* step headers */
 .step {{
-  display: flex; align-items: center; gap: .65rem; margin: .7rem 0 .75rem;
+  display: flex; align-items: center; gap: .65rem; margin: .1rem 0 .7rem;
   font-size: 1.12rem; font-weight: 700; color: var(--rg-text);
 }}
 .step .n {{
   flex: none; width: 1.9rem; height: 1.9rem; border-radius: 9px; display: grid; place-items: center;
-  color: #fff; font-weight: 700; font-size: .92rem; box-shadow: 0 3px 8px rgba(47,91,234,.25);
+  color: #fff !important; font-weight: 700; font-size: .92rem; box-shadow: 0 3px 8px rgba(47,91,234,.25);
 }}
 /* keep small button rows side by side on phones */
 div[data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: .4rem !important; }}
@@ -680,6 +724,9 @@ button[kind="primary"], [data-testid="stBaseButton-primary"], [data-testid="stBa
   background: linear-gradient(135deg, #2f5bea 0%, #0ea5c6 100%) !important; border: none !important;
   color: #fff !important; font-weight: 600 !important; border-radius: 10px !important;
   box-shadow: 0 4px 12px rgba(47,91,234,.28);
+}}
+button[kind="primary"] p, [data-testid="stBaseButton-primary"] p, [data-testid="stBaseLinkButton-primary"] p {{
+  color: #fff !important;
 }}
 button[kind="primary"]:hover, [data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseLinkButton-primary"]:hover {{
   filter: brightness(1.07);
@@ -699,6 +746,7 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
 .st-key-open_login button {{
   background: linear-gradient(135deg, #2f5bea, #0ea5c6) !important; color: #fff !important; border: none !important;
 }}
+.st-key-open_login button p {{ color: #fff !important; }}
 .st-key-topbar > div {{ width: auto !important; }}
 .st-key-topbar button {{
   width: auto !important; padding: .15rem .85rem !important; border-radius: 999px !important;
@@ -710,26 +758,45 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
   padding: .15rem .6rem !important; font-size: .82rem !important;
   border-color: var(--rg-border) !important; color: var(--rg-text) !important;
 }}
-/* cards */
-.sub {{ opacity: .76; font-size: .85rem; word-break: break-word; color: var(--rg-text); }}
+/* cards & AI rationale callout */
+.sub {{ opacity: .78; font-size: .85rem; word-break: break-word; color: var(--rg-text); }}
 .card {{
   display: flex; gap: .7rem; align-items: flex-start; border: 1px solid var(--rg-border);
   border-left: 4px solid var(--c); border-radius: 12px; padding: .6rem .8rem; margin-bottom: .45rem;
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 13%, var(--rg-surface)) 0%, var(--rg-surface) 72%);
-  box-shadow: var(--rg-shadow); color: var(--rg-text);
+  box-shadow: 0 1px 4px rgba(16, 42, 76, .08); color: var(--rg-text);
 }}
 .card .bd {{
-  flex: none; min-width: 1.7rem; height: 1.7rem; border-radius: 8px; background: var(--c); color: #fff;
+  flex: none; min-width: 1.7rem; height: 1.7rem; border-radius: 8px; background: var(--c); color: #fff !important;
   display: grid; place-items: center; font-weight: 700; font-size: .78rem;
 }}
 .card .tx {{ min-width: 0; flex: 1; }}
+.why-box {{
+  display: flex; align-items: flex-start; gap: .5rem;
+  background: var(--rg-why-bg); border: 1px solid var(--rg-why-bd);
+  border-radius: 10px; padding: .48rem .72rem; margin: .15rem 0 .55rem;
+  font-size: .86rem; line-height: 1.42; color: var(--rg-text);
+}}
+.why-tag {{
+  flex: none; display: inline-flex; align-items: center; gap: .2rem;
+  background: linear-gradient(135deg, #2f5bea, #0ea5c6); color: #fff !important;
+  font-size: .68rem; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+  padding: .12rem .5rem; border-radius: 999px; margin-top: .08rem; white-space: nowrap;
+}}
+.summary-pill {{
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem;
+  border: 1px solid var(--rg-border); border-radius: 11px; padding: .5rem .8rem; margin: .2rem 0 .6rem;
+  background: var(--rg-surface-2); font-size: .86rem; font-weight: 600; color: var(--rg-text);
+}}
+.summary-pill .ok {{ color: #10b981; font-weight: 700; }}
+.summary-pill .warn {{ color: #f59e0b; font-weight: 700; }}
 .startcard {{
   border-radius: 12px; padding: .7rem 1rem; margin-bottom: .5rem; border: 1px solid var(--rg-border);
   border-left: 4px solid #0ea5c6; color: var(--rg-text);
   background: linear-gradient(90deg, rgba(14,165,198,.15), rgba(47,91,234,.05) 80%);
 }}
-.startcard .lbl {{ font-size: .7rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .68; }}
-.pips {{ display: flex; gap: .35rem; align-items: center; margin: .2rem 0 .7rem; }}
+.startcard .lbl {{ font-size: .7rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .72; }}
+.pips {{ display: flex; gap: .35rem; align-items: center; margin: .1rem 0 .65rem; }}
 .pip {{ width: 100%; max-width: 56px; height: 7px; border-radius: 4px; background: var(--rg-pip-off); }}
 .pip.on {{ background: var(--c); }}
 .pips .cnt {{ margin-left: .4rem; font-weight: 600; font-size: .85rem; white-space: nowrap; color: var(--rg-text); }}
@@ -742,18 +809,18 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
 .cmp {{ display: flex; gap: .6rem; flex-wrap: wrap; margin: .4rem 0 .8rem; }}
 .cmp .box {{
   flex: 1 1 140px; border: 1px solid var(--rg-border); border-radius: 12px; padding: .7rem .8rem;
-  background: var(--rg-surface); box-shadow: var(--rg-shadow); color: var(--rg-text);
+  background: var(--rg-surface); box-shadow: 0 1px 4px rgba(16, 42, 76, .08); color: var(--rg-text);
 }}
 .cmp .box.win {{
   border: 2px solid #0ea5c6;
   background: linear-gradient(135deg, rgba(14,165,198,.16), rgba(47,91,234,.07));
 }}
-.cmp .lbl {{ font-size: .82rem; opacity: .8; font-weight: 600; }}
+.cmp .lbl {{ font-size: .82rem; opacity: .82; font-weight: 600; }}
 .cmp .val {{ font-size: 1.35rem; font-weight: 700; line-height: 1.3; }}
 .cmp .badge {{
   display: inline-block; margin-top: .2rem; font-size: .66rem; font-weight: 700; letter-spacing: .3px;
   padding: .05rem .5rem; border-radius: 999px; background: linear-gradient(135deg, #2f5bea, #0ea5c6);
-  color: #fff; text-transform: uppercase;
+  color: #fff !important; text-transform: uppercase;
 }}
 .fare {{
   border: 1px solid rgba(245,158,11,.35); border-left: 4px solid #f59e0b; border-radius: 12px;
@@ -762,7 +829,7 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
 }}
 .fare b {{ font-size: 1.15rem; }}
 /* agenda timeline */
-.tl {{ margin: .4rem 0 1rem; }}
+.tl {{ margin: .4rem 0 .8rem; }}
 .tl-row {{ display: flex; gap: .55rem; }}
 .tl-time {{
   flex: none; width: 3.1rem; text-align: right; font-weight: 700; font-size: .9rem;
@@ -778,7 +845,7 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
 .tl-body {{ flex: 1; min-width: 0; padding-bottom: .65rem; }}
 .tl-card {{
   border-radius: 12px; padding: .55rem .8rem; border: 1px solid var(--rg-border);
-  border-left: 4px solid var(--c); box-shadow: var(--rg-shadow); color: var(--rg-text);
+  border-left: 4px solid var(--c); box-shadow: 0 1px 4px rgba(16, 42, 76, .08); color: var(--rg-text);
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 13%, var(--rg-surface)) 0%, var(--rg-surface) 72%);
 }}
 .tl-card .ttl {{ font-weight: 700; }}
@@ -804,48 +871,80 @@ LOGO_B64 = base64.b64encode(LOGO_SVG.encode()).decode()
 
 
 def build_bg_css(dark: bool) -> str:
-    """Seamless tiled city-map watermark spread across the entire page."""
+    """Large panoramic travel-map watermark (1200x900 seamless canvas) with varied landmarks."""
     primary = "#60a5fa" if dark else "#2f5bea"
     teal = "#22d3ee" if dark else "#0ea5c6"
     violet = "#a78bfa" if dark else "#7c5cf0"
-    center_dot = "#0b1120" if dark else "#ffffff"
-    page_bg = "#0b1120" if dark else "#ffffff"
-    tile_opacity = "0.52" if dark else "0.78"
+    emerald = "#34d399" if dark else "#10b981"
+    amber = "#fbbf24" if dark else "#f59e0b"
+    center_dot = "#0b1120" if dark else "#f6f8fc"
+    page_bg = "#0b1120" if dark else "#f6f8fc"
+    tile_opacity = "0.34" if dark else "0.50"
 
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" viewBox="0 0 800 800" fill="none">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">'
         f'<g opacity="{tile_opacity}">'
-        '<g stroke-linecap="round" stroke-linejoin="round">'
-        f'<path d="M0 540 C160 470 250 620 410 575 S660 460 800 540" stroke="{teal}" stroke-width="58" opacity="0.09"/>'
-        f'<g stroke="{primary}" opacity="0.11" stroke-width="10">'
-        '<path d="M80 0 C130 190 70 330 190 480 S240 700 80 800"/>'
-        '<path d="M0 215 C200 170 360 265 520 205 S700 140 800 215"/>'
-        '<path d="M640 0 C590 160 705 305 640 435 S590 650 640 800"/>'
-        '<path d="M0 710 C180 645 300 745 470 695 S690 650 800 710"/></g>'
-        f'<g stroke="{primary}" opacity="0.08" stroke-width="4">'
-        '<path d="M0 110 L800 110"/><path d="M0 335 L800 290"/><path d="M0 625 L800 575"/>'
-        '<path d="M170 0 L150 800"/><path d="M425 0 L470 800"/><path d="M545 0 L520 800"/></g></g>'
-        f'<g fill="{primary}" opacity="0.06">'
-        '<rect x="215" y="240" width="90" height="62" rx="12"/><rect x="560" y="470" width="70" height="90" rx="12"/>'
-        '<rect x="95" y="400" width="64" height="64" rx="12"/><rect x="450" y="90" width="80" height="56" rx="12"/>'
-        '<rect x="330" y="640" width="96" height="52" rx="12"/><rect x="690" y="330" width="60" height="80" rx="12"/></g>'
-        f'<path d="M130 650 C220 570 300 610 385 505 S520 385 600 305 S645 205 690 155" stroke="{primary}" '
-        'stroke-width="7" stroke-dasharray="1 18" stroke-linecap="round" opacity="0.38"/>'
-        f'<g fill="{center_dot}" stroke="{primary}" stroke-width="5" opacity="0.36">'
-        '<circle cx="130" cy="650" r="14"/><circle cx="385" cy="505" r="12"/><circle cx="600" cy="305" r="12"/></g>'
-        f'<path d="M690 100c-26 0-47 20-47 45 0 33 47 74 47 74s47-41 47-74c0-25-21-45-47-45z" fill="{primary}" opacity="0.24"/>'
-        f'<circle cx="690" cy="145" r="14" fill="{center_dot}" opacity="0.85"/>'
-        f'<g transform="translate(205 150)" stroke="{primary}" stroke-width="5.5" opacity="0.24">'
-        '<rect x="0" y="0" width="96" height="62" rx="14"/><path d="M0 40H96"/>'
-        '<rect x="12" y="10" width="20" height="18" rx="4"/><rect x="38" y="10" width="20" height="18" rx="4"/>'
-        '<rect x="64" y="10" width="20" height="18" rx="4"/>'
-        f'<circle cx="24" cy="66" r="8.5" fill="{center_dot}"/><circle cx="72" cy="66" r="8.5" fill="{center_dot}"/></g>'
-        f'<g transform="translate(560 630)" opacity="0.24">'
-        f'<circle r="34" stroke="{teal}" stroke-width="5.5"/>'
-        f'<path d="M-14 12V-13L0 3L14 -13V12" stroke="{teal}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
-        f'<g transform="translate(120 360)" opacity="0.22">'
-        f'<circle r="44" stroke="{violet}" stroke-width="5"/><path d="M0 -34L8.5 0L0 34L-8.5 0Z" fill="{violet}"/>'
-        f'<path d="M0 -34L8.5 0H-8.5Z" fill="{primary}"/></g>'
+        # Soft topographic contour rings (top-left & bottom-right)
+        f'<g stroke="{teal}" stroke-width="2" opacity="0.14">'
+        '<ellipse cx="160" cy="150" rx="120" ry="65" transform="rotate(-12 160 150)"/>'
+        '<ellipse cx="160" cy="150" rx="85" ry="44" transform="rotate(-12 160 150)"/>'
+        '<ellipse cx="160" cy="150" rx="48" ry="24" transform="rotate(-12 160 150)"/>'
+        '<ellipse cx="1010" cy="740" rx="140" ry="78" transform="rotate(18 1010 740)"/>'
+        '<ellipse cx="1010" cy="740" rx="95" ry="50" transform="rotate(18 1010 740)"/></g>'
+        # Winding river across the whole canvas
+        f'<path d="M0 620 C220 510 380 730 610 610 S960 440 1200 540" stroke="{teal}" stroke-width="52" stroke-linecap="round" opacity="0.10"/>'
+        # Major curved avenues & roundabout
+        f'<g stroke="{primary}" opacity="0.11" stroke-width="8" stroke-linecap="round">'
+        '<path d="M90 0 C150 220 60 420 220 600 S310 790 90 900"/>'
+        '<path d="M0 240 C260 190 470 310 680 210 S970 110 1200 240"/>'
+        '<path d="M780 0 C720 190 860 360 760 540 S690 760 780 900"/>'
+        '<path d="M0 780 C250 710 470 830 710 750 S1010 690 1200 780"/></g>'
+        f'<circle cx="560" cy="260" r="36" stroke="{primary}" stroke-width="7" opacity="0.12"/>'
+        # Subtle secondary street grid
+        f'<g stroke="{primary}" opacity="0.06" stroke-width="3">'
+        '<path d="M0 110 L1200 95"/><path d="M0 430 L1200 390"/>'
+        '<path d="M350 0 L310 900"/><path d="M980 0 L1020 900"/></g>'
+        # Dotted scenic itinerary paths connecting landmarks
+        f'<path d="M130 730 C230 610 310 620 400 470 S540 310 560 260" stroke="{primary}" stroke-width="5.5" stroke-dasharray="2 16" stroke-linecap="round" opacity="0.34"/>'
+        f'<path d="M560 260 C690 210 830 280 960 175 S1070 150 1120 110" stroke="{violet}" stroke-width="5.5" stroke-dasharray="2 16" stroke-linecap="round" opacity="0.30"/>'
+        f'<path d="M400 470 C540 490 660 590 830 560 S970 670 1050 740" stroke="{emerald}" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" opacity="0.28"/>'
+        # Station / stop nodes
+        f'<g fill="{center_dot}" stroke="{primary}" stroke-width="4.5" opacity="0.38">'
+        '<circle cx="130" cy="730" r="10"/><circle cx="400" cy="470" r="10"/><circle cx="560" cy="260" r="11"/></g>'
+        f'<circle cx="960" cy="175" r="9" fill="{center_dot}" stroke="{violet}" stroke-width="4.5" opacity="0.36"/>'
+        f'<circle cx="830" cy="560" r="9" fill="{center_dot}" stroke="{emerald}" stroke-width="4.5" opacity="0.36"/>'
+        # 1. Location Pin (top right)
+        f'<g transform="translate(1070 70)" opacity="0.26">'
+        f'<path d="M28 0C12.5 0 0 12.2 0 27.2C0 47 28 72 28 72S56 47 56 27.2C56 12.2 43.5 0 28 0Z" fill="{primary}"/>'
+        f'<circle cx="28" cy="27" r="9" fill="{center_dot}"/></g>'
+        # 2. Compass Rose (mid-left)
+        f'<g transform="translate(145 360)" opacity="0.25">'
+        f'<circle r="40" stroke="{violet}" stroke-width="4.5"/>'
+        f'<path d="M0 -30L8 0L0 30L-8 0Z" fill="{violet}"/><path d="M0 -30L8 0H-8Z" fill="{primary}"/></g>'
+        # 3. Bus icon (top-center-left)
+        f'<g transform="translate(310 115)" stroke="{primary}" stroke-width="4.5" opacity="0.24">'
+        '<rect x="0" y="0" width="76" height="48" rx="11"/><path d="M0 30H76"/>'
+        '<rect x="10" y="8" width="16" height="14" rx="3"/><rect x="30" y="8" width="16" height="14" rx="3"/>'
+        '<rect x="50" y="8" width="16" height="14" rx="3"/>'
+        f'<circle cx="19" cy="51" r="6.5" fill="{center_dot}"/><circle cx="57" cy="51" r="6.5" fill="{center_dot}"/></g>'
+        # 4. Metro badge (bottom-center)
+        f'<g transform="translate(560 715)" opacity="0.24">'
+        f'<circle r="28" stroke="{teal}" stroke-width="4.5"/>'
+        f'<path d="M-11 10V-11L0 2L11 -11V10" stroke="{teal}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
+        # 5. Airplane + dashed arc (top-right-center)
+        f'<g transform="translate(860 95) rotate(-18)" opacity="0.24" stroke="{amber}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M32 16L6 4L11 16L6 28Z"/><path d="M11 16H25"/></g>'
+        # 6. Cafe cup (mid-center-right)
+        f'<g transform="translate(970 365)" stroke="{amber}" stroke-width="4" stroke-linecap="round" opacity="0.23">'
+        '<path d="M0 10H34V24C34 32 28 38 17 38C6 38 0 32 0 24Z"/><path d="M34 14H40C44 14 44 24 40 24H34"/>'
+        '<path d="M10 0V5M22 0V5"/></g>'
+        # 7. Park trees cluster (bottom-left)
+        f'<g transform="translate(230 755)" stroke="{emerald}" stroke-width="4" stroke-linecap="round" opacity="0.24">'
+        '<circle cx="18" cy="18" r="14"/><path d="M18 32V46"/><circle cx="44" cy="24" r="11"/><path d="M44 35V46"/></g>'
+        # 8. Camera / viewpoint (center)
+        f'<g transform="translate(640 430)" stroke="{violet}" stroke-width="4" stroke-linecap="round" opacity="0.22">'
+        '<rect x="0" y="8" width="46" height="32" rx="7"/><path d="M12 8L16 2H30L34 8"/>'
+        '<circle cx="23" cy="24" r="8"/></g>'
         '</g></svg>'
     )
     b64 = base64.b64encode(svg.encode()).decode()
@@ -856,8 +955,8 @@ def build_bg_css(dark: bool) -> str:
         ".stApp,[data-testid='stAppViewContainer'],[data-testid='stMain'],[data-testid='stHeader']{background:transparent!important}"
         "body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;"
         f"background-image:url(data:image/svg+xml;base64,{b64});"
-        "background-repeat:repeat;background-position:top left;background-size:440px 440px}"
-        "@media(max-width:640px){body::before{background-size:320px 320px}}"
+        "background-repeat:repeat;background-position:top left;background-size:960px 720px}"
+        "@media(max-width:640px){body::before{background-size:640px 480px}}"
         "</style>"
     )
 
@@ -884,6 +983,13 @@ def card_html(badge: str, name: str, lines: list[str], color: str) -> str:
     sub = "".join(f"<div class='sub'>{safe(x)}</div>" for x in lines if x)
     return (f"<div class='card' style='--c:{color}'><span class='bd'>{badge}</span>"
             f"<div class='tx'><b>{safe(name)}</b>{sub}</div></div>")
+
+
+def why_html(rationale: str) -> str:
+    if not rationale:
+        return ""
+    return (f"<div class='why-box'><span class='why-tag'>✨ {T('why_badge')}</span>"
+            f"<span>{safe(rationale)}</span></div>")
 
 
 def avatar_svg(key: str, size: int = 48) -> str:
@@ -1572,9 +1678,9 @@ def daily_plan(interests: str, hours: int, pace: str, budget: str) -> dict:
         qs = [str(q) for q in (data.get("queries") if isinstance(data, dict) else None) or []]
         queries = qs[:4] or DEFAULT_PLAN_QUERIES
     else:
-        notice = ("Tercih belirtilmedi: genel, kategorilere dengeli dağılmış bir plan kullanıldı."
+        notice = ("Tercih belirtilmedi: dengeli bir genel plan kullanıldı."
                   if ui_lang() == "tr" else
-                  "No preferences specified: a general, category-balanced plan was used.")
+                  "No preferences given: a balanced general plan was used.")
     cands = gather_candidates(queries, anchor, limit=15)
     if not cands:
         return {"picks": [], "summary": "", "notice": notice, "hours": hours}
@@ -2711,7 +2817,7 @@ def gps_tab():
         st.radio(T("your_addr"), range(len(cands)), key=f"gps_choice_{ss.gps_no}",
                  label_visibility="collapsed", format_func=lambda i: cands[i]["address"])
         c1, c2 = st.columns(2)
-        c1.button(T("use_this_addr"), on_click=cb_gps_accept, key="gps_ok")
+        c1.button(T("use_this_addr"), on_click=cb_gps_accept, key="gps_ok", type="primary")
         c2.button(T("another_addr"), on_click=cb_gps_reject, key="gps_no")
     elif state == "noaddr":
         st.info(T("gps_noaddr"))
@@ -2731,11 +2837,10 @@ def saved_tab():
         st.info(T("no_saved_yet"))
         return
     choice = st.selectbox(T("choose_spot"), names, key="saved_choice")
-    st.button(T("use_this_spot"), on_click=cb_use_saved, args=(choice,), key="saved_use")
+    st.button(T("use_this_spot"), on_click=cb_use_saved, args=(choice,), key="saved_use", type="primary")
 
 
 def start_search_tab():
-    st.caption(T("search_addr_hint"))
     with st.form("start_form"):
         q = st.text_input(T("full_street_addr"), placeholder=T("addr_ph"))
         go = st.form_submit_button(T("find_addr"), use_container_width=True)
@@ -2754,33 +2859,33 @@ def start_search_tab():
         res = ss.start_results
         st.radio(T("select_addr"), range(len(res)), key=f"start_radio_{ss.start_search_no}",
                  format_func=lambda i: place_label(res[i]))
-        st.caption(T("not_right_one"))
-        st.button(T("use_this_addr"), on_click=cb_set_start_from_results, key="start_set")
+        st.button(T("use_this_addr"), on_click=cb_set_start_from_results, key="start_set", type="primary")
 
 
 def section_start():
-    step_header(1, T("step1"), "#0f9d8a")
-    if ss.start:
-        s_ = ss.start
-        addr = s_["address"] if s_["address"] and s_["address"] != s_["name"] else ""
-        tzinfo = T("tz_prefix", tz=s_["tz"]) if s_.get("tz") else ""
-        st.markdown(f"<div class='startcard'><div class='lbl'>{T('start_point')}</div><b>{safe(s_['name'])}</b>"
-                    f"<div class='sub'>{safe(addr)}{safe(tzinfo)}</div></div>", unsafe_allow_html=True)
-        show_flash("start_saved")
-        c1, c2 = st.columns(2)
-        c1.button(T("change_btn"), on_click=cb_clear_start, key="chg_start")
-        with c2.popover(T("save_place_btn")):
-            st.text_input(T("name_lbl"), value="Ev" if ui_lang() == "tr" else "Home", key="spot_name", max_chars=40)
-            st.button(T("save_btn"), on_click=cb_save_spot, args=("spot_name",), key="spot_save")
-        return
-    show_flash("start")
-    t1, t2, t3 = st.tabs([T("tab_my_loc"), T("tab_saved"), T("tab_search")])
-    with t1:
-        gps_tab()
-    with t2:
-        saved_tab()
-    with t3:
-        start_search_tab()
+    with st.container(key="sec_start"):
+        step_header(1, T("step1"), "#0f9d8a")
+        if ss.start:
+            s_ = ss.start
+            addr = s_["address"] if s_["address"] and s_["address"] != s_["name"] else ""
+            tzinfo = T("tz_prefix", tz=s_["tz"]) if s_.get("tz") else ""
+            st.markdown(f"<div class='startcard'><div class='lbl'>{T('start_point')}</div><b>{safe(s_['name'])}</b>"
+                        f"<div class='sub'>{safe(addr)}{safe(tzinfo)}</div></div>", unsafe_allow_html=True)
+            show_flash("start_saved")
+            c1, c2 = st.columns(2)
+            c1.button(T("change_btn"), on_click=cb_clear_start, key="chg_start")
+            with c2.popover(T("save_place_btn")):
+                st.text_input(T("name_lbl"), value="Ev" if ui_lang() == "tr" else "Home", key="spot_name", max_chars=40)
+                st.button(T("save_btn"), on_click=cb_save_spot, args=("spot_name",), key="spot_save", type="primary")
+            return
+        show_flash("start")
+        t1, t2, t3 = st.tabs([T("tab_my_loc"), T("tab_saved"), T("tab_search")])
+        with t1:
+            gps_tab()
+        with t2:
+            saved_tab()
+        with t3:
+            start_search_tab()
 
 
 # --------------------------------------------------------------------------
@@ -2802,9 +2907,8 @@ def pick_card(p: dict):
     if p.get("slot") and p["slot"] != "any":
         slot_lbl = SLOT_LABELS[ui_lang()][p["slot"]]
         meta.insert(1, f"{slot_lbl} · ~{p.get('visit_minutes', DEFAULT_STAY)} " + ("dk" if ui_lang() == "tr" else "min"))
-    st.markdown(card_html("AI", p["name"], meta, "#2f5bea"), unsafe_allow_html=True)
-    if p.get("rationale"):
-        st.markdown(f"<span class='sub'>{T('why_lbl')} {safe(p['rationale'])}</span>", unsafe_allow_html=True)
+    st.markdown(card_html("AI", p["name"], meta, "#2f5bea") + why_html(p.get("rationale", "")),
+                unsafe_allow_html=True)
 
 
 def tab_search_stop(full: bool):
@@ -2827,14 +2931,14 @@ def tab_search_stop(full: bool):
         res = ss.stop_results
         st.radio(T("select_venue"), range(len(res)), key=f"stop_radio_{ss.stop_search_no}",
                  format_func=lambda i: f"{res[i]['name']} - {res[i]['address']}")
-        st.button(T("add_itinerary"), on_click=cb_add_from_search, key="stop_add")
+        st.button(T("add_itinerary"), on_click=cb_add_from_search, key="stop_add", type="primary")
 
 
 def tab_ai_pick(full: bool):
     cat_map = CAT_LABELS[ui_lang()]
     cat = st.selectbox(T("cat_lbl"), list(CATEGORIES), format_func=cat_map.get, key="ai_cat")
     prefs = st.text_input(T("prefs_lbl"), key="ai_prefs", placeholder=T("prefs_ph"))
-    if st.button(T("get_ai_rec"), disabled=full, key="ai_go"):
+    if st.button(T("get_ai_rec"), disabled=full, key="ai_go", type="primary"):
         try:
             with st.spinner(T("finding_place")):
                 ss.ai_picks = ai_popular_picks(cat, prefs)
@@ -2851,7 +2955,7 @@ def tab_ai_pick(full: bool):
                 st.caption(T("pick_of", idx=idx + 1, total=len(picks)))
                 pick_card(picks[idx])
                 c1, c2 = st.columns(2)
-                c1.button(T("add_btn"), on_click=cb_add_stop, args=(picks[idx], True), key=f"ai_add_{idx}")
+                c1.button(T("add_btn"), on_click=cb_add_stop, args=(picks[idx], True), key=f"ai_add_{idx}", type="primary")
                 c2.button(T("next_pick"), on_click=lambda: ss.update(ai_idx=ss.ai_idx + 1), key=f"ai_next_{idx}")
         else:
             st.info(T("no_more_picks"))
@@ -2862,7 +2966,7 @@ def tab_daily_plan(full: bool, remaining: int):
     pace_map = PACE_LABELS[ui_lang()]
     budget_map = BUDGET_LABELS[ui_lang()]
     with st.form("plan_form"):
-        interests = st.text_area(T("interests_lbl"), placeholder=T("interests_ph"), height=80)
+        interests = st.text_area(T("interests_lbl"), placeholder=T("interests_ph"), height=74)
         hours = st.slider(T("avail_hours"), 1, 12, 4)
         pace = st.select_slider(T("pace_lbl"), options=list(PACE_TARGET), value="Moderate",
                                 format_func=pace_map.get)
@@ -2894,11 +2998,13 @@ def tab_daily_plan(full: bool, remaining: int):
         for i, p in enumerate(plan["picks"]):
             color = PALETTE[i % len(PALETTE)]
             on = st.checkbox(f"**{p['name']}**", value=i < remaining, key=f"plan_{ss.plan_no}_{i}")
-            st.markdown(card_html(str(i + 1), p["name"],
-                                  [stars(p), f"{slot_map[p['slot']]} · ~{p['visit_minutes']} " + ("dk" if ui_lang() == "tr" else "min"),
-                                   p["address"]], color)
-                        + f"<div class='sub' style='margin:-.2rem 0 .6rem'>{T('why_lbl')} {safe(p['rationale'])}</div>",
-                        unsafe_allow_html=True)
+            st.markdown(
+                card_html(str(i + 1), p["name"],
+                          [stars(p), f"{slot_map[p['slot']]} · ~{p['visit_minutes']} " + ("dk" if ui_lang() == "tr" else "min"),
+                           p["address"]], color)
+                + why_html(p.get("rationale", "")),
+                unsafe_allow_html=True,
+            )
             if on:
                 total += p["visit_minutes"]
         st.caption(T("sel_visit_time", dur=fmt_dur(total * 60), h=plan["hours"]))
@@ -2907,45 +3013,46 @@ def tab_daily_plan(full: bool, remaining: int):
 
 
 def section_stops():
-    step_header(2, T("step2"), "#2f5bea")
-    if not ss.start:
-        st.info(T("set_start_first"))
-        return
-    n = len(ss.stops)
-    full = n >= MAX_STOPS
-    pips = "".join(f"<span class='pip{' on' if i < n else ''}' style='--c:{PALETTE[i]}'></span>"
-                   for i in range(MAX_STOPS))
-    st.markdown(f"<div class='pips'>{pips}<span class='cnt'>{T('stops_counter', n=n, max=MAX_STOPS)}</span></div>",
-                unsafe_allow_html=True)
-    show_flash("stops")
-    if full:
-        st.warning(T("limit_reached", max=MAX_STOPS))
-    slot_map = SLOT_LABELS[ui_lang()]
-    for i, s in enumerate(ss.stops):
-        color = PALETTE[i % len(PALETTE)]
-        st.markdown(card_html(str(i + 1), s["name"], [stars(s), s["address"]], color),
+    with st.container(key="sec_stops"):
+        step_header(2, T("step2"), "#2f5bea")
+        if not ss.start:
+            st.info(T("set_start_first"))
+            return
+        n = len(ss.stops)
+        full = n >= MAX_STOPS
+        pips = "".join(f"<span class='pip{' on' if i < n else ''}' style='--c:{PALETTE[i]}'></span>"
+                       for i in range(MAX_STOPS))
+        st.markdown(f"<div class='pips'>{pips}<span class='cnt'>{T('stops_counter', n=n, max=MAX_STOPS)}</span></div>",
                     unsafe_allow_html=True)
-        slot_keys = list(SLOTS)
-        a, b = st.columns(2)
-        s["visit_minutes"] = a.selectbox(
-            T("stay_lbl"), VISIT_OPTIONS, index=VISIT_OPTIONS.index(snap(s.get("visit_minutes"))),
-            format_func=lambda m: T("min_unit", m=m), key=f"vm_{s['id']}")
-        s["slot"] = b.selectbox(
-            T("best_time_lbl"), slot_keys, index=slot_keys.index(s.get("slot", "any")),
-            format_func=slot_map.get, key=f"sl_{s['id']}")
-        c1, c2, c3 = st.columns(3)
-        c1.button(T("up_btn"), key=f"up_{s['id']}", on_click=cb_move, args=(i, -1),
-                  disabled=i == 0, help=T("up_help"))
-        c2.button(T("dn_btn"), key=f"dn_{s['id']}", on_click=cb_move, args=(i, 1),
-                  disabled=i == n - 1, help=T("dn_help"))
-        c3.button(T("rm_btn"), key=f"rm_{s['id']}", on_click=cb_remove, args=(i,), help=T("rm_help"))
-    t1, t2, t3 = st.tabs([T("tab_search"), T("tab_ai_pick"), T("tab_daily_plan")])
-    with t1:
-        tab_search_stop(full)
-    with t2:
-        tab_ai_pick(full)
-    with t3:
-        tab_daily_plan(full, MAX_STOPS - n)
+        show_flash("stops")
+        if full:
+            st.warning(T("limit_reached", max=MAX_STOPS))
+        slot_map = SLOT_LABELS[ui_lang()]
+        for i, s in enumerate(ss.stops):
+            color = PALETTE[i % len(PALETTE)]
+            st.markdown(card_html(str(i + 1), s["name"], [stars(s), s["address"]], color),
+                        unsafe_allow_html=True)
+            slot_keys = list(SLOTS)
+            a, b = st.columns(2)
+            s["visit_minutes"] = a.selectbox(
+                T("stay_lbl"), VISIT_OPTIONS, index=VISIT_OPTIONS.index(snap(s.get("visit_minutes"))),
+                format_func=lambda m: T("min_unit", m=m), key=f"vm_{s['id']}")
+            s["slot"] = b.selectbox(
+                T("best_time_lbl"), slot_keys, index=slot_keys.index(s.get("slot", "any")),
+                format_func=slot_map.get, key=f"sl_{s['id']}")
+            c1, c2, c3 = st.columns(3)
+            c1.button(T("up_btn"), key=f"up_{s['id']}", on_click=cb_move, args=(i, -1),
+                      disabled=i == 0, help=T("up_help"))
+            c2.button(T("dn_btn"), key=f"dn_{s['id']}", on_click=cb_move, args=(i, 1),
+                      disabled=i == n - 1, help=T("dn_help"))
+            c3.button(T("rm_btn"), key=f"rm_{s['id']}", on_click=cb_remove, args=(i,), help=T("rm_help"))
+        t1, t2, t3 = st.tabs([T("tab_search"), T("tab_ai_pick"), T("tab_daily_plan")])
+        with t1:
+            tab_search_stop(full)
+        with t2:
+            tab_ai_pick(full)
+        with t3:
+            tab_daily_plan(full, MAX_STOPS - n)
 
 
 # --------------------------------------------------------------------------
@@ -3212,7 +3319,7 @@ def timeline_html(items: list[dict]) -> str:
             body = (f"<div class='tl-travel'>{safe(it['title'])}"
                     + (f"<div class='sub'>{safe(it['sub'])}</div>" if it["sub"] else "") + "</div>")
         elif it["kind"] == "visit":
-            extra = f"<div class='sub'>{T('why_lbl')} {safe(it['extra'])}</div>" if it["extra"] else ""
+            extra = why_html(it.get("extra", ""))
             body = (f"<div class='tl-card'><div class='ttl'>{safe(it['title'])}</div>"
                     f"<div class='sub'>{safe(it['sub'])}</div>"
                     f"<div class='sub'>{safe(it['addr'])}</div>{extra}</div>")
@@ -3271,26 +3378,26 @@ def render_agenda(r: dict):
     if ss.day_summary:
         st.markdown(f"<div class='daycard'><b>{T('day_overview')}</b><br>{safe(ss.day_summary)}</div>",
                     unsafe_allow_html=True)
-    st.markdown(timeline_html(items), unsafe_allow_html=True)
     total_min = int((items[-1]["start"] - day_start).total_seconds() // 60)
-    tz_part = (f" ({ss.start['tz']} yerel saati)." if ui_lang() == "tr" else f", local time in {ss.start['tz']}.") if ss.start.get("tz") else "."
-    st.caption(T("runs_caption", start=f"{day_start:%H:%M}", end=f"{items[-1]['start']:%H:%M}",
-                 dur=fmt_dur(total_min * 60), tz_part=tz_part))
+    summary_left = T("runs_summary", start=f"{day_start:%H:%M}", end=f"{items[-1]['start']:%H:%M}",
+                     dur=fmt_dur(total_min * 60))
+    summary_right = ""
     if ss.day_hours:
         if total_min > ss.day_hours * 60:
-            st.warning(T("over_hours", dur=fmt_dur(total_min * 60), h=ss.day_hours))
+            summary_right = f"<span class='warn'>⚠ {T('over_hours', dur=fmt_dur(total_min * 60), h=ss.day_hours)}</span>"
         else:
-            st.success(T("fits_hours", h=ss.day_hours))
+            summary_right = f"<span class='ok'>✓ {T('fits_hours', h=ss.day_hours)}</span>"
+    st.markdown(f"<div class='summary-pill'><span>🕒 {safe(summary_left)}</span>{summary_right}</div>",
+                unsafe_allow_html=True)
+    st.markdown(timeline_html(items), unsafe_allow_html=True)
     for m in closed:
-        extra = " Başka bir saat veya güne almayı düşünebilirsiniz." if ui_lang() == "tr" else " Consider moving it to another time or day."
-        st.warning(m + extra)
+        st.warning(m)
     if unknown:
         st.warning(T("unknown_legs", legs=", ".join(map(str, unknown))))
     for m in mismatch[:3]:
         st.info(m)
     if mode == "transit":
         st.caption(T("fare_disclaimer"))
-    st.caption(T("stay_changed"))
     st.download_button(T("add_ics"), data=build_ics(items),
                        file_name="routeguide-day-plan.ics", mime="text/calendar", key="ics_dl")
 
@@ -3355,9 +3462,10 @@ def render_route(r: dict):
     st.caption(T("gmaps_note"))
     with st.expander(T("copy_link")):
         st.code(r["export_url"], language=None)
-    st.caption(T("calc_in", sec=r["elapsed"]))
-    st.button(T("refresh_live"), on_click=lambda: ss.cache.pop("legs", None),
-              key="refresh_legs", help=T("refresh_help"))
+    c_calc, c_ref = st.columns([2, 1])
+    c_calc.caption(T("calc_in", sec=r["elapsed"]))
+    c_ref.button(T("refresh_live"), on_click=lambda: ss.cache.pop("legs", None),
+                 key="refresh_legs", help=T("refresh_help"))
 
 
 def render_results():
@@ -3385,30 +3493,32 @@ def section_favorite():
     if len(ss.stops) > 1:
         default += f" +{len(ss.stops) - 1}"
     key = f"fav_name_{abs(hash(default)) % 100000}"
-    st.text_input(T("fav_name_lbl"), value=default[:60], key=key, max_chars=60,
-                  label_visibility="collapsed")
-    st.button(T("save_as_fav"), on_click=cb_save_favorite, args=(key,), key="fav_save")
+    c_in, c_btn = st.columns([2, 1])
+    c_in.text_input(T("fav_name_lbl"), value=default[:60], key=key, max_chars=60,
+                    label_visibility="collapsed")
+    c_btn.button(T("save_as_fav"), on_click=cb_save_favorite, args=(key,), key="fav_save")
 
 
 def section_generate():
-    step_header(3, T("step3"), "#d98a1f")
-    if not ss.start:
-        st.info(T("build_start_first"))
-        return
-    c1, c2 = st.columns(2)
-    c1.date_input(T("date_lbl"), value=local_now().date(), key="day_date")
-    c2.time_input(T("day_starts_at"), value=dtime(9, 0), key="day_start_time", step=900)
-    if ss.start.get("tz"):
-        st.caption(T("tz_local", tz=ss.start["tz"]))
-    elif ss.tz_error:
-        st.caption(T("tz_fail"))
-    st.checkbox(T("opt_checkbox"), key="optimize")
-    go = st.button(T("build_my_day"), type="primary", use_container_width=True, key="gen")
-    if go or ss.pop("auto_generate", False):
-        with st.spinner(T("calc_spinner")):
-            generate()
-    render_results()
-    section_favorite()
+    with st.container(key="sec_gen"):
+        step_header(3, T("step3"), "#d98a1f")
+        if not ss.start:
+            st.info(T("build_start_first"))
+            return
+        c1, c2 = st.columns(2)
+        c1.date_input(T("date_lbl"), value=local_now().date(), key="day_date")
+        c2.time_input(T("day_starts_at"), value=dtime(9, 0), key="day_start_time", step=900)
+        if ss.start.get("tz"):
+            st.caption(T("tz_local", tz=ss.start["tz"]))
+        elif ss.tz_error:
+            st.caption(T("tz_fail"))
+        st.checkbox(T("opt_checkbox"), key="optimize")
+        go = st.button(T("build_my_day"), type="primary", use_container_width=True, key="gen")
+        if go or ss.pop("auto_generate", False):
+            with st.spinner(T("calc_spinner")):
+                generate()
+        render_results()
+        section_favorite()
 
 
 # --------------------------------------------------------------------------
@@ -3431,12 +3541,8 @@ def main():
         st.caption(T("gemini_missing"))
     section_account()
     section_start()
-    st.divider()
     section_stops()
-    st.divider()
     section_generate()
-    st.divider()
-    st.caption(T("footer_note"))
     st.button(T("reset_session"), on_click=lambda: ss.clear(), key="reset")
 
 
