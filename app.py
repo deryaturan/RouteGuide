@@ -185,7 +185,7 @@ I18N = {
         "stops_counter": "{n}/{max} stops",
         "limit_reached": "Limit reached ({max} stops max). Remove one to add another.",
         "stay_lbl": "Stay", "best_time_lbl": "Best time", "min_unit": "{m} min",
-        "up_btn": "Up", "dn_btn": "Down", "rm_btn": "Remove",
+        "up_btn": "Up", "dn_btn": "Down", "rm_btn": "✕",
         "up_help": "Move up", "dn_help": "Move down", "rm_help": "Remove",
         "tab_ai_pick": "AI pick", "tab_daily_plan": "Daily plan",
         "venue_lbl": "Venue name or address", "venue_ph": "e.g. Kemeralti Bazaar, Konak, Izmir",
@@ -246,7 +246,7 @@ I18N = {
         "refresh_live": "Refresh live data", "refresh_help": "Clears cached legs for fresh times.",
         "save_this_plan": "##### Save this plan", "fav_name_lbl": "Favorite name", "save_as_fav": "Save as favorite",
         "reset_session": "Reset session",
-        "swap_btn": "🔄 Swap",
+        "swap_btn": "🔄",
         "swap_help": "Suggest a similar alternative nearby",
         "swap_done": "Replaced {old} with {new}.",
         "swap_none": "No suitable nearby alternative found.",
@@ -344,7 +344,7 @@ I18N = {
         "stops_counter": "{n}/{max} durak",
         "limit_reached": "Durak sınırına ulaşıldı ({max}). Eklemek için birini kaldırın.",
         "stay_lbl": "Kalış süresi", "best_time_lbl": "En uygun zaman", "min_unit": "{m} dk",
-        "up_btn": "Yukarı", "dn_btn": "Aşağı", "rm_btn": "Kaldır",
+        "up_btn": "Yukarı", "dn_btn": "Aşağı", "rm_btn": "✕",
         "up_help": "Yukarı taşı", "dn_help": "Aşağı taşı", "rm_help": "Kaldır",
         "tab_ai_pick": "YZ önerisi", "tab_daily_plan": "Günlük plan",
         "venue_lbl": "Mekân adı veya adres", "venue_ph": "örn. Kemeraltı Çarşısı, Konak, İzmir",
@@ -405,7 +405,7 @@ I18N = {
         "refresh_live": "Canlı verileri yenile", "refresh_help": "Önbelleği temizleyip güncel veri alır.",
         "save_this_plan": "##### Bu planı kaydet", "fav_name_lbl": "Favori adı", "save_as_fav": "Favori olarak kaydet",
         "reset_session": "Oturumu sıfırla",
-        "swap_btn": "🔄 Değiştir",
+        "swap_btn": "🔄",
         "swap_help": "Yakında benzer başka bir yer öner",
         "swap_done": "{old} yerine {new} önerildi.",
         "swap_none": "Yakında uygun başka bir alternatif bulunamadı.",
@@ -721,6 +721,9 @@ def build_css(dark: bool) -> str:
   margin-bottom: 1rem;
   box-shadow: var(--rg-shadow);
 }}
+.st-key-sec_start {{ border-top: 3px solid #0ea5c6; }}
+.st-key-sec_stops {{ border-top: 3px solid #4f46e5; }}
+.st-key-sec_gen {{ border-top: 3px solid #f59e0b; }}
 @media(max-width:640px) {{
   .st-key-sec_start, .st-key-sec_stops, .st-key-sec_gen {{ padding: .85rem .8rem .95rem; border-radius: 14px; }}
 }}
@@ -831,8 +834,8 @@ button[data-baseweb="tab"] {{ font-weight: 600; }}
 .summary-pill .warn {{ color: #f59e0b; font-weight: 700; }}
 .weather-pill {{
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem;
-  border: 1px solid var(--rg-why-bd); border-radius: 999px; padding: .35rem .8rem;
-  margin: .15rem 0 .65rem; background: var(--rg-why-bg); font-size: .82rem; font-weight: 600;
+  border: 1px solid rgba(14, 165, 198, 0.35); border-radius: 999px; padding: .35rem .85rem;
+  margin: .15rem 0 .65rem; background: linear-gradient(90deg, rgba(14,165,198,.14), rgba(79,70,229,.10)); font-size: .82rem; font-weight: 600;
   color: var(--rg-text);
 }}
 .mobile-dock {{
@@ -1929,6 +1932,9 @@ def cb_move(i: int, d: int):
     j = i + d
     if 0 <= j < len(ss.stops):
         ss.stops[i], ss.stops[j] = ss.stops[j], ss.stops[i]
+        if ss.result and ss.start:
+            ss.optimize = False
+            recompute_result_from_sequence([ss.start] + list(ss.stops))
 
 
 
@@ -1986,6 +1992,8 @@ def cb_swap_stop(i: int):
         return
     ss.stops[i] = alt
     flash("stops", "success", T("swap_done", old=old["name"], new=alt["name"]))
+    if ss.result and ss.start:
+        recompute_result_from_sequence([ss.start] + list(ss.stops))
 
 
 def cb_move_result(pos: int, delta: int):
@@ -3196,7 +3204,6 @@ def tab_search_stop(full: bool):
 
 
 def tab_ai_pick(full: bool):
-    st.markdown(weather_pill_html(weather_context()), unsafe_allow_html=True)
     cat_map = CAT_LABELS[ui_lang()]
     cat = st.selectbox(T("cat_lbl"), list(CATEGORIES), format_func=cat_map.get, key="ai_cat")
     prefs = st.text_input(T("prefs_lbl"), key="ai_prefs", placeholder=T("prefs_ph"))
@@ -3251,7 +3258,6 @@ def tab_daily_plan(full: bool, remaining: int):
             st.error(T("sugg_unavail", e=e))
     plan = ss.plan
     if plan and not full:
-        st.markdown(weather_pill_html(plan.get("weather") or weather_context()), unsafe_allow_html=True)
         if plan.get("notice"):
             st.info(plan["notice"])
         if plan.get("summary"):
@@ -3288,6 +3294,7 @@ def section_stops():
                        for i in range(MAX_STOPS))
         st.markdown(f"<div class='pips'>{pips}<span class='cnt'>{T('stops_counter', n=n, max=MAX_STOPS)}</span></div>",
                     unsafe_allow_html=True)
+        st.markdown(weather_pill_html(weather_context()), unsafe_allow_html=True)
         show_flash("stops")
         if full:
             st.warning(T("limit_reached", max=MAX_STOPS))
@@ -3843,19 +3850,6 @@ def render_agenda(r: dict):
             summary_right = f"<span class='ok'>✓ {T('fits_hours', h=ss.day_hours)}</span>"
     st.markdown(f"<div class='summary-pill'><span>🕒 {safe(summary_left)}</span>{summary_right}</div>",
                 unsafe_allow_html=True)
-    seq = r.get("ordered") or []
-    if len(seq) > 1:
-        with st.expander(T("reorder_hdr"), expanded=False):
-            for idx in range(1, len(seq)):
-                stp = seq[idx]
-                c_nm, c_up, c_dn, c_sw = st.columns([4, 1, 1, 2])
-                c_nm.markdown(f"**{idx}. {safe(stp['name'])}**")
-                c_up.button("⬆️", key=f"res_up_{idx}_{stp['id']}", on_click=cb_move_result,
-                            args=(idx, -1), disabled=idx == 1, help=T("up_help"))
-                c_dn.button("⬇️", key=f"res_dn_{idx}_{stp['id']}", on_click=cb_move_result,
-                            args=(idx, 1), disabled=idx == len(seq) - 1, help=T("dn_help"))
-                c_sw.button(T("swap_btn"), key=f"res_sw_{idx}_{stp['id']}", on_click=cb_swap_result_stop,
-                            args=(idx,), help=T("swap_help"))
     st.markdown(timeline_html(items), unsafe_allow_html=True)
     for m in closed:
         st.warning(m)
@@ -3931,7 +3925,6 @@ def render_route(r: dict):
 
     st.markdown(T("export_hdr"))
     st.link_button(T("open_gmaps"), r["export_url"], type="primary", use_container_width=True)
-    st.caption(T("gmaps_note"))
     with st.expander(T("copy_link")):
         st.code(r["export_url"], language=None)
     c_calc, c_ref = st.columns([2, 1])
