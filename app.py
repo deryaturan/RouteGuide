@@ -3868,52 +3868,137 @@ def _wrap_pdf(text: str, max_chars: int = 72) -> list[str]:
     return lines or [""]
 
 
-def fetch_static_map_png(ordered: list[dict], mode: str = "driving") -> bytes | None:
-    """Fetch a real Google Maps Static API PNG for the route; returns None if unavailable."""
+def _mercator_xy(lat: float, lng: float, zoom: int) -> tuple[float, float]:
+    scale = 256.0 * (2 ** zoom)
+    x = (lng + 180.0) / 360.0 * scale
+    siny = min(max(math.sin(math.radians(lat)), -0.9999), 0.9999)
+    y = (0.5 - math.log((1.0 + siny) / (1.0 - siny)) / (4.0 * math.pi)) * scale
+    return x, y
+
+
+def _fit_static_map_viewport(pts: list[tuple[float, float]], w_px: int = 640, h_px: int = 220) -> tuple[float, float, int]:
+    lats = [a for a, _ in pts]
+    lngs = [b for _, b in pts]
+    clat = (min(lats) + max(lats)) / 2.0
+    clng = (min(lngs) + max(lngs)) / 2.0
+    if len(pts) == 1:
+        return clat, clng, 15
+    for zoom in range(17, 2, -1):
+        cx, cy = _mercator_xy(clat, clng, zoom)
+        xs = [_mercator_xy(a, b, zoom)[0] for a, b in pts]
+        ys = [_mercator_xy(a, b, zoom)[1] for a, b in pts]
+        half_w = max((max(xs) - min(xs)) / 2.0 + 48.0, 1.0)
+        half_h = max((max(ys) - min(ys)) / 2.0 + 48.0, 1.0)
+        if half_w <= w_px * 0.46 and half_h <= h_px * 0.46:
+            return clat, clng, zoom
+    return clat, clng, 4
+
+
+def fetch_static_map_png(ordered: list[dict], mode: str = "driving") -> tuple[bytes | None, dict | None]:
+    """Fetch Google Maps Static API PNG with fixed center/zoom so overlays align to exact coords."""
     if not MAPS_KEY:
-        return None
-    pts = [p for p in (ordered or []) if p.get("lat") is not None and p.get("lng") is not None]
+        return None, None
+    pts = [(float(p["lat"]), float(p["lng"])) for p in (ordered or [])
+           if p.get("lat") is not None and p.get("lng") is not None][:6]
     if not pts:
-        return None
-    coord_str = "|".join(f"{float(p['lat']):.5f},{float(p['lng']):.5f}" for p in pts[:6])
+        return None, None
+    w_px, h_px, scale = 640, 220, 2
+    clat, clng, zoom = _fit_static_map_viewport(pts, w_px, h_px)
+    vp = {"lat": clat, "lng": clng, "zoom": zoom, "w": w_px * scale, "h": h_px * scale}
+    coord_str = "|".join(f"{a:.5f},{b:.5f}" for a, b in pts)
+
     cache = None
     try:
         cache = ss.cache.setdefault("static_map", {})
-        ck = f"{mode}|{coord_str}"
-        if ck in cache:
-            return cache[ck]
+        ck = f"{mode}|{zoom}|{coord_str}"
+        if isinstance(cache.get(ck), (bytes, bytearray)):
+            return bytes(cache[ck]), vp
     except Exception:
+        cache = None
         ck = None
 
     params = [
-        ("size", "640x190"),
-        ("scale", "2"),
+        ("center", f"{clat:.5f},{clng:.5f}"),
+        ("zoom", str(zoom)),
+        ("size", f"{w_px}x{h_px}"),
+        ("scale", str(scale)),
         ("maptype", "roadmap"),
         ("format", "png"),
         ("key", MAPS_KEY),
     ]
     if len(pts) > 1:
-        params.append(("path", f"color:0x1d4ed8ff|weight:5|{coord_str}"))
-    for idx, pt in enumerate(pts[:6]):
-        lat, lng = float(pt["lat"]), float(pt["lng"])
-        if idx == 0:
-            params.append(("markers", f"color:0x0ea5c6|label:S|{lat:.5f},{lng:.5f}"))
-        else:
-            lbl = str(idx) if idx <= 9 else chr(64 + (idx - 9))
-            params.append(("markers", f"color:0x2f5bea|label:{lbl}|{lat:.5f},{lng:.5f}"))
-
+        params.append(("path", f"color:0x1d4ed8cc|weight:4|{coord_str}"))
     try:
         resp = _http("GET", "https://maps.googleapis.com/maps/api/staticmap", params=params)
         raw = resp.content if resp.status_code == 200 else None
         if raw and raw.startswith(b"\x89PNG\r\n\x1a\n"):
+            try:
+                ss.cache.pop("static_map_err", None)
+            except Exception:
+                pass
             if cache is not None and ck:
                 cache[ck] = raw
-            return raw
+            return raw, vp
+        err_hdr = resp.headers.get("X-Staticmap-API-Warning") or resp.headers.get("X-Goog-Api-Warning") or ""
+        msg = f"HTTP {resp.status_code}" + (f" ({err_hdr})" if err_hdr else "")
+        log.warning("Maps Static API failed: %s", msg)
+        try:
+            ss.cache["static_map_err"] = msg
+        except Exception:
+            pass
+    except Exception as e:
+        log.warning("Maps Static API request error: %s", e)
+        try:
+            ss.cache["static_map_err"] = str(e)
+        except Exception:
+            pass
+    return None, vp
+
+
+def _overlay_route_on_map_png(png_bytes: bytes, ordered: list[dict], vp: dict | None) -> bytes:
+    """Draw exact coordinate-aligned connecting lines and numbered S/1..N pins over the map image."""
+    if not vp:
+        return png_bytes
+    try:
+        from io import BytesIO
+        from PIL import Image, ImageDraw, ImageFont
+        im = Image.open(BytesIO(png_bytes)).convert("RGBA")
+        w, h = im.size
+        cx_w, cy_w = _mercator_xy(vp["lat"], vp["lng"], vp["zoom"])
+        factor = float(vp.get("w", w)) / float(w // 2 if w >= 640 else w) if vp.get("w") else 2.0
+        scale_px = 2.0 if factor >= 1.5 else 1.0
+        draw = ImageDraw.Draw(im, "RGBA")
+
+        coords = []
+        for p in (ordered or [])[:6]:
+            if p.get("lat") is None or p.get("lng") is None:
+                continue
+            px_w, py_w = _mercator_xy(float(p["lat"]), float(p["lng"]), vp["zoom"])
+            sx = w / 2.0 + (px_w - cx_w) * scale_px
+            sy = h / 2.0 + (py_w - cy_w) * scale_px
+            coords.append((sx, sy))
+
+        if len(coords) > 1:
+            line_w = max(5, int(round(4 * scale_px)))
+            draw.line(coords, fill=(29, 78, 216, 230), width=line_w, joint="curve")
+
+        r_pin = max(14, int(round(12 * scale_px)))
+        font = ImageFont.load_default()
+        for idx, (sx, sy) in enumerate(coords):
+            fill = (14, 165, 198, 255) if idx == 0 else (47, 91, 234, 255)
+            draw.ellipse((sx - r_pin - 2, sy - r_pin - 2, sx + r_pin + 2, sy + r_pin + 2),
+                         fill=(255, 255, 255, 255))
+            draw.ellipse((sx - r_pin, sy - r_pin, sx + r_pin, sy + r_pin), fill=fill)
+            lbl = "S" if idx == 0 else str(idx)
+            bbox = draw.textbbox((0, 0), lbl, font=font)
+            tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+            draw.text((sx - tw / 2.0, sy - th / 2.0), lbl, fill=(255, 255, 255, 255), font=font)
+
+        out = BytesIO()
+        im.save(out, format="PNG")
+        return out.getvalue()
     except Exception:
-        pass
-    if cache is not None and ck:
-        cache[ck] = None
-    return None
+        return png_bytes
 
 
 def _png_to_pdf_xobjects(png_bytes: bytes, obj_num_rgb: int, obj_num_mask: int | None = None):
@@ -3963,7 +4048,7 @@ def _png_to_pdf_xobjects(png_bytes: bytes, obj_num_rgb: int, obj_num_mask: int |
 
 
 def build_agenda_pdf(r: dict, items: list[dict], day_start: datetime, mode: str, w: dict | None) -> bytes:
-    """Zero-dependency A4 single-page PDF trip card with Google Maps Static API image."""
+    """Zero-dependency A4 single-page PDF trip card with Google Maps image & aligned route overlay."""
     cmds = []
     # Header banner (A4: 595 x 842)
     cmds.append("0.118 0.227 0.541 rg 0 762 595 80 re f")
@@ -3976,17 +4061,17 @@ def build_agenda_pdf(r: dict, items: list[dict], day_start: datetime, mode: str,
     # Map box (top band: x=36..559, y=612..746)
     mx, my, mw, mh = 36.0, 612.0, 523.0, 134.0
     seq = r.get("ordered") or []
-    map_png = fetch_static_map_png(seq, mode)
+    map_png, vp = fetch_static_map_png(seq, mode)
     map_xobjs = []
     has_gmaps_img = False
 
     if map_png:
-        rgb_obj, mask_obj = _png_to_pdf_xobjects(map_png, 7, 8)
+        laid_png = _overlay_route_on_map_png(map_png, seq, vp)
+        rgb_obj, mask_obj = _png_to_pdf_xobjects(laid_png, 7, 8)
         if rgb_obj:
             has_gmaps_img = True
             img_w, img_h = 344.0, 134.0
             cmds.append(f"q {img_w:.1f} 0 0 {img_h:.1f} {mx:.1f} {my:.1f} cm /GMAP Do Q")
-            # Right-side legend panel over crisp light card
             lx0, lw = mx + img_w, mw - img_w
             cmds.append(f"0.972 0.980 0.996 rg {lx0:.1f} {my:.1f} {lw:.1f} {mh:.1f} re f")
             cmds.append(f"0.796 0.835 0.882 RG 0.8 w {mx:.1f} {my:.1f} {mw:.1f} {mh:.1f} re S")
@@ -4004,7 +4089,6 @@ def build_agenda_pdf(r: dict, items: list[dict], day_start: datetime, mode: str,
                 map_xobjs.append(mask_obj)
 
     if not has_gmaps_img:
-        # Fallback vector route map summary when Static Maps is unavailable
         cmds.append(f"0.965 0.976 0.992 rg {mx} {my} {mw} {mh} re f")
         cmds.append(f"0.796 0.835 0.882 RG 0.8 w {mx} {my} {mw} {mh} re S")
         cmds.append("0.32 0.39 0.48 rg BT /F2 9 Tf 46 732 Td (ROUTE MAP SUMMARY) Tj ET")
@@ -4138,9 +4222,20 @@ def render_agenda(r: dict):
     c_ics.download_button(T("add_ics"), data=build_ics(items),
                           file_name="routeguide-day-plan.ics", mime="text/calendar",
                           key="ics_dl", use_container_width=True)
-    c_pdf.download_button(T("add_pdf"), data=build_agenda_pdf(r, items, day_start, mode, w),
+    pdf_bytes = build_agenda_pdf(r, items, day_start, mode, w)
+    c_pdf.download_button(T("add_pdf"), data=pdf_bytes,
                           file_name="routeguide-trip-card.pdf", mime="application/pdf",
                           key="pdf_dl", use_container_width=True)
+    sm_err = ss.cache.get("static_map_err")
+    if sm_err:
+        st.caption(
+            ("PDF haritası için Maps Static API yanıt vermedi (" if ui_lang() == "tr" else
+             "Maps Static API did not return an image (")
+            + f"{safe(sm_err)}"
+            + ("); Google Cloud'da Maps Static API'yi etkinleştirin. Şimdilik yedek çizim kullanıldı."
+               if ui_lang() == "tr" else
+               "); enable Maps Static API in Google Cloud. Fallback drawing used.")
+        )
 
 
 def render_route(r: dict):
