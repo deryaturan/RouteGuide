@@ -3939,8 +3939,31 @@ def fetch_static_map_png(ordered: list[dict], mode: str = "driving") -> tuple[by
             if cache is not None and ck:
                 cache[ck] = raw
             return raw, vp
-        err_hdr = resp.headers.get("X-Staticmap-API-Warning") or resp.headers.get("X-Goog-Api-Warning") or ""
-        msg = f"HTTP {resp.status_code}" + (f" ({err_hdr})" if err_hdr else "")
+        # Retry once at scale=1 in case scale=2 is rejected
+        params_1x = [(k, ("1" if k == "scale" else v)) for k, v in params]
+        resp1 = _http("GET", "https://maps.googleapis.com/maps/api/staticmap", params=params_1x)
+        raw1 = resp1.content if resp1.status_code == 200 else None
+        if raw1 and raw1.startswith(b"\x89PNG\r\n\x1a\n"):
+            vp = dict(vp, w=w_px, h=h_px)
+            try:
+                ss.cache.pop("static_map_err", None)
+            except Exception:
+                pass
+            if cache is not None and ck:
+                cache[ck] = raw1
+            return raw1, vp
+        err_hdr = (resp1.headers.get("X-Staticmap-API-Warning")
+                   or resp1.headers.get("X-Goog-Api-Warning")
+                   or resp.headers.get("X-Staticmap-API-Warning")
+                   or "")
+        snippet = ""
+        try:
+            txt = (resp1.text or resp.text or "").strip()
+            if txt and not txt.startswith("\x89PNG"):
+                snippet = re.sub(r"\s+", " ", txt)[:120]
+        except Exception:
+            pass
+        msg = f"HTTP {resp1.status_code}" + (f" ({err_hdr})" if err_hdr else "") + (f": {snippet}" if snippet else "")
         log.warning("Maps Static API failed: %s", msg)
         try:
             ss.cache["static_map_err"] = msg
