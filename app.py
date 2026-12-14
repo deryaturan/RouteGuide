@@ -3868,8 +3868,102 @@ def _wrap_pdf(text: str, max_chars: int = 72) -> list[str]:
     return lines or [""]
 
 
+def fetch_static_map_png(ordered: list[dict], mode: str = "driving") -> bytes | None:
+    """Fetch a real Google Maps Static API PNG for the route; returns None if unavailable."""
+    if not MAPS_KEY:
+        return None
+    pts = [p for p in (ordered or []) if p.get("lat") is not None and p.get("lng") is not None]
+    if not pts:
+        return None
+    coord_str = "|".join(f"{float(p['lat']):.5f},{float(p['lng']):.5f}" for p in pts[:6])
+    cache = None
+    try:
+        cache = ss.cache.setdefault("static_map", {})
+        ck = f"{mode}|{coord_str}"
+        if ck in cache:
+            return cache[ck]
+    except Exception:
+        ck = None
+
+    params = [
+        ("size", "640x190"),
+        ("scale", "2"),
+        ("maptype", "roadmap"),
+        ("format", "png"),
+        ("key", MAPS_KEY),
+    ]
+    if len(pts) > 1:
+        params.append(("path", f"color:0x1d4ed8ff|weight:5|{coord_str}"))
+    for idx, pt in enumerate(pts[:6]):
+        lat, lng = float(pt["lat"]), float(pt["lng"])
+        if idx == 0:
+            params.append(("markers", f"color:0x0ea5c6|label:S|{lat:.5f},{lng:.5f}"))
+        else:
+            lbl = str(idx) if idx <= 9 else chr(64 + (idx - 9))
+            params.append(("markers", f"color:0x2f5bea|label:{lbl}|{lat:.5f},{lng:.5f}"))
+
+    try:
+        resp = _http("GET", "https://maps.googleapis.com/maps/api/staticmap", params=params)
+        raw = resp.content if resp.status_code == 200 else None
+        if raw and raw.startswith(b"\x89PNG\r\n\x1a\n"):
+            if cache is not None and ck:
+                cache[ck] = raw
+            return raw
+    except Exception:
+        pass
+    if cache is not None and ck:
+        cache[ck] = None
+    return None
+
+
+def _png_to_pdf_xobjects(png_bytes: bytes, obj_num_rgb: int, obj_num_mask: int | None = None):
+    """Convert PNG bytes to PDF RGB FlateDecode XObject (and optional SMask) via Pillow."""
+    try:
+        from io import BytesIO
+        from PIL import Image
+        im = Image.open(BytesIO(png_bytes))
+        w, h = im.size
+        if im.mode in ("RGBA", "LA") or ("transparency" in im.info):
+            rgba = im.convert("RGBA")
+            raw_rgba = rgba.tobytes()
+            rgb = bytearray(w * h * 3)
+            alpha = bytearray(w * h)
+            for i in range(w * h):
+                j = i * 4
+                rgb[i * 3] = raw_rgba[j]
+                rgb[i * 3 + 1] = raw_rgba[j + 1]
+                rgb[i * 3 + 2] = raw_rgba[j + 2]
+                alpha[i] = raw_rgba[j + 3]
+            rgb_z = zlib.compress(bytes(rgb), level=6)
+            mask_z = zlib.compress(bytes(alpha), level=6)
+            mask_ref = f" /SMask {obj_num_mask} 0 R" if obj_num_mask else ""
+            rgb_obj = (
+                f"{obj_num_rgb} 0 obj << /Type /XObject /Subtype /Image /Width {w} /Height {h} "
+                f"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length {len(rgb_z)}{mask_ref} >>\n"
+                f"stream\n".encode("ascii") + rgb_z + b"\nendstream\nendobj\n"
+            )
+            mask_obj = None
+            if obj_num_mask:
+                mask_obj = (
+                    f"{obj_num_mask} 0 obj << /Type /XObject /Subtype /Image /Width {w} /Height {h} "
+                    f"/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length {len(mask_z)} >>\n"
+                    f"stream\n".encode("ascii") + mask_z + b"\nendstream\nendobj\n"
+                )
+            return rgb_obj, mask_obj
+        rgb_bytes = im.convert("RGB").tobytes()
+        rgb_z = zlib.compress(rgb_bytes, level=6)
+        rgb_obj = (
+            f"{obj_num_rgb} 0 obj << /Type /XObject /Subtype /Image /Width {w} /Height {h} "
+            f"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length {len(rgb_z)} >>\n"
+            f"stream\n".encode("ascii") + rgb_z + b"\nendstream\nendobj\n"
+        )
+        return rgb_obj, None
+    except Exception:
+        return None, None
+
+
 def build_agenda_pdf(r: dict, items: list[dict], day_start: datetime, mode: str, w: dict | None) -> bytes:
-    """Zero-dependency A4 single-page PDF trip card with vector route map summary."""
+    """Zero-dependency A4 single-page PDF trip card with Google Maps Static API image."""
     cmds = []
     # Header banner (A4: 595 x 842)
     cmds.append("0.118 0.227 0.541 rg 0 762 595 80 re f")
@@ -3879,49 +3973,75 @@ def build_agenda_pdf(r: dict, items: list[dict], day_start: datetime, mode: str,
         sub += f" | {w['temp_c']}C, {w['precip_prob']}% precip"
     cmds.append(f"0.85 0.92 1 rg BT /F1 10 Tf 36 784 Td ({_pdf_esc(sub)}) Tj ET")
 
-    # Vector route map box (top band: x=36..559, y=612..746)
+    # Map box (top band: x=36..559, y=612..746)
     mx, my, mw, mh = 36.0, 612.0, 523.0, 134.0
-    cmds.append(f"0.965 0.976 0.992 rg {mx} {my} {mw} {mh} re f")
-    cmds.append(f"0.796 0.835 0.882 RG 0.8 w {mx} {my} {mw} {mh} re S")
-    cmds.append("0.32 0.39 0.48 rg BT /F2 9 Tf 46 732 Td (ROUTE MAP SUMMARY) Tj ET")
-
     seq = r.get("ordered") or []
-    pts = [(float(p["lng"]), float(p["lat"]), p["name"]) for p in seq if p.get("lat") is not None]
-    if pts:
-        lngs = [pt[0] for pt in pts]
-        lats = [pt[1] for pt in pts]
-        min_x, max_x = min(lngs), max(lngs)
-        min_y, max_y = min(lats), max(lats)
-        span_x = max(max_x - min_x, 0.004)
-        span_y = max(max_y - min_y, 0.004)
-        px0, py0, pw, ph = mx + 28, my + 20, 250.0, 96.0
-        # subtle map grid
-        cmds.append("0.88 0.91 0.95 RG 0.5 w")
-        for g in range(1, 4):
-            gx = px0 + pw * g / 4
-            gy = py0 + ph * g / 4
-            cmds.append(f"{gx:.1f} {py0:.1f} m {gx:.1f} {py0+ph:.1f} l S")
-            cmds.append(f"{px0:.1f} {gy:.1f} m {px0+pw:.1f} {gy:.1f} l S")
-        coords = [
-            (px0 + (x - min_x) / span_x * pw, py0 + (y - min_y) / span_y * ph, nm)
-            for x, y, nm in pts
-        ]
-        if len(coords) > 1:
-            cmds.append("0.184 0.357 0.918 RG 1.8 w")
-            cmds.append(f"{coords[0][0]:.1f} {coords[0][1]:.1f} m " +
-                        " ".join(f"{cx:.1f} {cy:.1f} l" for cx, cy, _ in coords[1:]) + " S")
-        for idx, (cx, cy, nm) in enumerate(coords):
-            if idx == 0:
-                cmds.append("0.055 0.647 0.914 rg")
-            else:
-                cmds.append("0.184 0.357 0.918 rg")
-            cmds.append(f"{cx-6:.1f} {cy-6:.1f} 12 12 re f")
-            lbl = "S" if idx == 0 else str(idx)
-            cmds.append(f"1 1 1 rg BT /F2 7.5 Tf {cx-2.5:.1f} {cy-2.5:.1f} Td ({lbl}) Tj ET")
-            # Legend on right side of map box
-            ly = 720 - idx * 17
-            if ly >= my + 12:
-                cmds.append(f"0.08 0.14 0.23 rg BT /F1 8.5 Tf 332 {ly} Td ({_pdf_esc(lbl + '. ' + nm[:34])}) Tj ET")
+    map_png = fetch_static_map_png(seq, mode)
+    map_xobjs = []
+    has_gmaps_img = False
+
+    if map_png:
+        rgb_obj, mask_obj = _png_to_pdf_xobjects(map_png, 7, 8)
+        if rgb_obj:
+            has_gmaps_img = True
+            img_w, img_h = 344.0, 134.0
+            cmds.append(f"q {img_w:.1f} 0 0 {img_h:.1f} {mx:.1f} {my:.1f} cm /GMAP Do Q")
+            # Right-side legend panel over crisp light card
+            lx0, lw = mx + img_w, mw - img_w
+            cmds.append(f"0.972 0.980 0.996 rg {lx0:.1f} {my:.1f} {lw:.1f} {mh:.1f} re f")
+            cmds.append(f"0.796 0.835 0.882 RG 0.8 w {mx:.1f} {my:.1f} {mw:.1f} {mh:.1f} re S")
+            cmds.append(f"0.32 0.39 0.48 rg BT /F2 8.5 Tf {lx0+10:.1f} 732 Td (GOOGLE MAPS ROUTE) Tj ET")
+            for idx, pt in enumerate(seq[:6]):
+                lbl = "S" if idx == 0 else str(idx)
+                ly = 716 - idx * 17
+                if ly >= my + 8:
+                    cmds.append(
+                        f"0.08 0.14 0.23 rg BT /F1 8 Tf {lx0+10:.1f} {ly} Td "
+                        f"({_pdf_esc(lbl + '. ' + str(pt.get('name', ''))[:25])}) Tj ET"
+                    )
+            map_xobjs.append(rgb_obj)
+            if mask_obj:
+                map_xobjs.append(mask_obj)
+
+    if not has_gmaps_img:
+        # Fallback vector route map summary when Static Maps is unavailable
+        cmds.append(f"0.965 0.976 0.992 rg {mx} {my} {mw} {mh} re f")
+        cmds.append(f"0.796 0.835 0.882 RG 0.8 w {mx} {my} {mw} {mh} re S")
+        cmds.append("0.32 0.39 0.48 rg BT /F2 9 Tf 46 732 Td (ROUTE MAP SUMMARY) Tj ET")
+        pts = [(float(p["lng"]), float(p["lat"]), p["name"]) for p in seq if p.get("lat") is not None]
+        if pts:
+            lngs = [pt[0] for pt in pts]
+            lats = [pt[1] for pt in pts]
+            min_x, max_x = min(lngs), max(lngs)
+            min_y, max_y = min(lats), max(lats)
+            span_x = max(max_x - min_x, 0.004)
+            span_y = max(max_y - min_y, 0.004)
+            px0, py0, pw, ph = mx + 28, my + 20, 250.0, 96.0
+            cmds.append("0.88 0.91 0.95 RG 0.5 w")
+            for g in range(1, 4):
+                gx = px0 + pw * g / 4
+                gy = py0 + ph * g / 4
+                cmds.append(f"{gx:.1f} {py0:.1f} m {gx:.1f} {py0+ph:.1f} l S")
+                cmds.append(f"{px0:.1f} {gy:.1f} m {px0+pw:.1f} {gy:.1f} l S")
+            coords = [
+                (px0 + (x - min_x) / span_x * pw, py0 + (y - min_y) / span_y * ph, nm)
+                for x, y, nm in pts
+            ]
+            if len(coords) > 1:
+                cmds.append("0.184 0.357 0.918 RG 1.8 w")
+                cmds.append(f"{coords[0][0]:.1f} {coords[0][1]:.1f} m " +
+                            " ".join(f"{cx:.1f} {cy:.1f} l" for cx, cy, _ in coords[1:]) + " S")
+            for idx, (cx, cy, nm) in enumerate(coords):
+                if idx == 0:
+                    cmds.append("0.055 0.647 0.914 rg")
+                else:
+                    cmds.append("0.184 0.357 0.918 rg")
+                cmds.append(f"{cx-6:.1f} {cy-6:.1f} 12 12 re f")
+                lbl = "S" if idx == 0 else str(idx)
+                cmds.append(f"1 1 1 rg BT /F2 7.5 Tf {cx-2.5:.1f} {cy-2.5:.1f} Td ({lbl}) Tj ET")
+                ly = 720 - idx * 17
+                if ly >= my + 12:
+                    cmds.append(f"0.08 0.14 0.23 rg BT /F1 8.5 Tf 332 {ly} Td ({_pdf_esc(lbl + '. ' + nm[:34])}) Tj ET")
 
     # Agenda list
     y = 588.0
@@ -3959,14 +4079,17 @@ def build_agenda_pdf(r: dict, items: list[dict], day_start: datetime, mode: str,
     cmds.append("0.45 0.52 0.62 rg BT /F1 8 Tf 36 22 Td (Generated by RouteGuide) Tj ET")
     stream_bytes = zlib.compress("\n".join(cmds).encode("latin-1", errors="replace"))
 
+    res_xobj = " /XObject << /GMAP 7 0 R >>" if has_gmaps_img else ""
     objs = [
         b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
         b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
-        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj\n",
+        f"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>{res_xobj} >> /Contents 6 0 R >> endobj\n".encode("ascii"),
         b"4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\n",
         b"5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj\n",
         f"6 0 obj << /Length {len(stream_bytes)} /Filter /FlateDecode >>\nstream\n".encode("ascii") + stream_bytes + b"\nendstream\nendobj\n",
     ]
+    for xo in map_xobjs:
+        objs.append(xo)
     buf = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     offsets = [0]
     for o in objs:
@@ -3978,7 +4101,6 @@ def build_agenda_pdf(r: dict, items: list[dict], day_start: datetime, mode: str,
         buf.extend(f"{off:010d} 00000 n \n".encode("ascii"))
     buf.extend(f"trailer << /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("ascii"))
     return bytes(buf)
-
 def render_agenda(r: dict):
     mode = st.radio(
         T("travel_by"), ["transit", "drive"],
